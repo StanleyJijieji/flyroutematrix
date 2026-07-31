@@ -1,0 +1,8 @@
+node_modules/
+data/
+*.db
+email.config.json
+ai.config.json
+frontend/dist/
+frontend/node_modules/
+.DS_Store

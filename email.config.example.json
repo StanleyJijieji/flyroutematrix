@@ -1,0 +1,8 @@
+{
+  "host": "smtp.example.com",
+  "port": 465,
+  "secure": true,
+  "user": "you@example.com",
+  "pass": "your-password",
+  "from": "you@example.com"
+}
