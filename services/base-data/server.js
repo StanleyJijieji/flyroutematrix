@@ -1,0 +1,107 @@
+'use strict';
+/*
+ * 基础数据中心 + 管理后台 · 主服务
+ * base.db 唯一 writer；admin 独立账户（HMAC 令牌）；通用 CRUD + API 表文档。
+ * 各业务只读直连 base.db，不调本服务（ADR-0006）。
+ */
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const { sendJSON, corsHeaders, readJSON } = require('./lib/http');
+const adminAuth = require('./lib/admin-auth');
+const crud = require('./lib/crud');
+const { RESOURCES } = require('./lib/resources');
+
+const PORT = process.env.PORT || 3002;
+const HOST = process.env.HOST || '0.0.0.0';
+const FRONTEND_DIST = path.join(__dirname, 'frontend', 'dist');
+
+adminAuth.seedDefaultAdmin();
+
+async function handle(req, res) {
+  const url = new URL(req.url, 'http://localhost');
+  const pathname = url.pathname;
+  const segs = pathname.split('/').filter(Boolean);
+
+  // 非/API：托管 admin 前端静态文件（C2 产物）；SPA fallback 到 index.html
+  if (segs[0] !== 'api') {
+    if (req.method === 'GET') {
+      // 尝试精确匹配静态文件（防止路径穿越）
+      const safe = path.normalize(pathname).replace(/^(\.\.[/\\])+/, '');
+      const filePath = path.join(FRONTEND_DIST, safe);
+      if (filePath.startsWith(FRONTEND_DIST) && fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
+        const ext = path.extname(filePath);
+        const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
+        res.writeHead(200, { 'Content-Type': types[ext] || 'application/octet-stream' });
+        return res.end(fs.readFileSync(filePath));
+      }
+      // SPA fallback
+      const idx = path.join(FRONTEND_DIST, 'index.html');
+      if (fs.existsSync(idx)) {
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        return res.end(fs.readFileSync(idx));
+      }
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      return res.end('<meta charset="utf-8"><title>base-data admin</title><p>admin 前端未构建。运行 <code>cd frontend && npm run build</code>。API 文档见 <code>GET /api/admin/docs</code>。</p>');
+    }
+    return sendJSON(res, 404, { ok: false, error: '未找到' });
+  }
+
+  // /api/admin/*
+  if (segs[1] !== 'admin') return sendJSON(res, 404, { ok: false, error: '未找到' });
+  const rest = segs.slice(2);
+
+  if (rest.length === 1 && rest[0] === 'health' && req.method === 'GET') {
+    return sendJSON(res, 200, { ok: true, service: 'base-data', tables: Object.keys(RESOURCES) });
+  }
+  if (rest.length === 1 && rest[0] === 'login' && req.method === 'POST') {
+    return adminAuth.login(req, res);
+  }
+  if (rest.length === 1 && rest[0] === 'me' && req.method === 'GET') {
+    return adminAuth.me(req, res);
+  }
+  if (rest.length === 1 && rest[0] === 'docs' && req.method === 'GET') {
+    return adminAuth.requireAdmin(crud.docs)(req, res);
+  }
+
+  const resource = rest[0];
+  const isResource = resource && Object.prototype.hasOwnProperty.call(RESOURCES, resource);
+
+  // /api/admin/:resource  (GET list / POST create)
+  if (isResource && rest.length === 1) {
+    if (req.method === 'GET') return adminAuth.requireAdmin(crud.list)(req, res, resource, Object.fromEntries(url.searchParams));
+    if (req.method === 'POST') {
+      const body = await readJSON(req);
+      return adminAuth.requireAdmin(crud.create)(req, res, resource, body);
+    }
+  }
+  // /api/admin/:resource/:id  (PUT / DELETE)
+  if (isResource && rest.length === 2) {
+    const id = rest[1];
+    if (req.method === 'PUT') {
+      const body = await readJSON(req);
+      return adminAuth.requireAdmin(crud.update)(req, res, resource, id, body);
+    }
+    if (req.method === 'DELETE') return adminAuth.requireAdmin(crud.remove)(req, res, resource, id);
+  }
+
+  return sendJSON(res, 404, { ok: false, error: '未找到' });
+}
+
+const server = http.createServer(async (req, res) => {
+  if (req.method === 'OPTIONS') { res.writeHead(204, corsHeaders()); res.end(); return; }
+  // 统一加 CORS
+  const origWriteHead = res.writeHead.bind(res);
+  res.writeHead = (code, headers) => origWriteHead(code, { ...corsHeaders(), ...(headers || {}) });
+  try { await handle(req, res); }
+  catch (e) {
+    console.error('服务器错误:', e);
+    if (!res.headersSent) sendJSON(res, 500, { ok: false, error: '服务器内部错误' });
+  }
+});
+
+server.listen(PORT, HOST, () => {
+  console.log(`基础数据中心已启动: http://localhost:${PORT}`);
+  console.log(`  admin API: /api/admin/*   文档: GET /api/admin/docs`);
+  console.log(`  迁移旧数据: npm run migrate`);
+});

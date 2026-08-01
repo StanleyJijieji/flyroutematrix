@@ -1,8 +1,21 @@
+# 依赖
 node_modules/
+# 运行时数据（每服务各自 data/，含 SQLite 库）
 data/
 *.db
+# 密钥（user-center 的 Ed25519 私钥等，绝不入库）
+*.pem
+keys/
+*.secret
+# 含密钥的本地配置
 email.config.json
 ai.config.json
-frontend/dist/
-frontend/node_modules/
+*.local.json
+# 前端构建产物
+**/frontend/dist/
+# TS 构建缓存
+*.tsbuildinfo
+# 系统日志
+logs/
+# 系统
 .DS_Store

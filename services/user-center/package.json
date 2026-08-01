@@ -1,0 +1,13 @@
+{
+  "name": "user-center",
+  "version": "0.1.0",
+  "private": true,
+  "description": "jijieji 用户中心 — 统一身份服务，签发 JWT 供各业务本地验签",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": { "node": ">=22.5.0" },
+  "dependencies": { "nodemailer": "^6.9.14" }
+}
