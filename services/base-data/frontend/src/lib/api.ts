@@ -48,6 +48,7 @@ export interface ResourceInfo {
   pkType: string
   cols: string[]
   search: string[]
+  labels?: Record<string, string>
   desc: string
   fields: FieldInfo[]
 }
@@ -61,17 +62,29 @@ export interface ListResponse<T = any> {
   limit: number
 }
 
+export interface User {
+  id: number
+  email: string
+  created_at: string
+  last_login_at: string | null
+}
+
 // ---- API 调用 ----
 export const api = {
   login: (email: string, password: string) =>
     request<{ ok: true; token: string; admin: { id: number; email: string } }>('POST', '/api/admin/login', { email, password }),
   me: () => request<{ ok: true; admin: { id: number; email: string } | null }>('GET', '/api/admin/me'),
   docs: () => request<DocsResponse>('GET', '/api/admin/docs'),
-  list: <T = any>(resource: string, params: { page?: number; limit?: number; search?: string }) => {
+  list: <T = any>(resource: string, params: { page?: number; limit?: number; search?: string; [key: string]: any }) => {
     const q = new URLSearchParams()
     if (params.page) q.set('page', String(params.page))
     if (params.limit) q.set('limit', String(params.limit))
     if (params.search) q.set('search', params.search)
+    for (const [k, v] of Object.entries(params)) {
+      if (!['page', 'limit', 'search'].includes(k) && v !== undefined && v !== null && v !== '') {
+        q.set(k, String(v))
+      }
+    }
     return request<ListResponse<T>>('GET', `/api/admin/${resource}?${q}`)
   },
   create: (resource: string, body: Record<string, any>) =>
@@ -80,4 +93,13 @@ export const api = {
     request<{ ok: true; changes: number }>('PUT', `/api/admin/${resource}/${id}`, body),
   remove: (resource: string, id: string) =>
     request<{ ok: true; changes: number }>('DELETE', `/api/admin/${resource}/${id}`),
+  listUsers: (params: { page?: number; limit?: number; search?: string }) => {
+    const q = new URLSearchParams()
+    if (params.page) q.set('page', String(params.page))
+    if (params.limit) q.set('limit', String(params.limit))
+    if (params.search) q.set('search', params.search)
+    return request<{ ok: true; data: User[]; total: number; page: number; limit: number }>('GET', `/api/admin/users?${q}`)
+  },
+  resetPassword: (userId: number, newPassword: string) =>
+    request<{ ok: true }>('POST', '/api/admin/users/reset-password', { userId, newPassword }),
 }

@@ -1,7 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
-import { useParams } from 'react-router-dom'
 import { toast } from 'sonner'
-import { Plus, Pencil, Trash2, Search, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react'
+import { IconPlus, IconPencil, IconTrash, IconSearch, IconChevronLeft, IconChevronRight, IconLoader2 } from '@tabler/icons-react'
 import { api, ApiError, type ResourceInfo, type FieldInfo } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -9,17 +8,14 @@ import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table'
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
+  Dialog, DialogContent, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog'
 
-// 自动管理的字段，不在表单中显示
 const AUTO_FIELDS = new Set(['updated_at', 'created_at'])
 
-/** 从 fields 元数据推断列的输入类型 */
 function getFieldType(col: string, fields: FieldInfo[]): string {
   const exact = fields.find(f => f.name === col)
   if (exact) return exact.type
-  // 处理合并字段如 "lat/lng"
   const combined = fields.find(f => f.name.split('/').includes(col))
   return combined?.type || 'TEXT'
 }
@@ -28,8 +24,12 @@ function isNumeric(type: string) {
   return /INTEGER|INT|REAL|FLOAT|DOUBLE|NUMERIC/i.test(type)
 }
 
-export default function ResourceTable() {
-  const { resource = '' } = useParams()
+interface ResourceTableProps {
+  resource: string
+  fixedFilter?: Record<string, string>
+}
+
+export default function ResourceTable({ resource, fixedFilter }: ResourceTableProps) {
   const [info, setInfo] = useState<ResourceInfo | null>(null)
   const [rows, setRows] = useState<any[]>([])
   const [total, setTotal] = useState(0)
@@ -41,24 +41,21 @@ export default function ResourceTable() {
   const [editing, setEditing] = useState<any>(null)
   const [form, setForm] = useState<Record<string, any>>({})
 
-  // 获取 docs 元数据（缓存一次）
   useEffect(() => {
     api.docs().then(r => {
       setInfo(r.resources[resource] || null)
     })
-  }, [])
+  }, [resource])
 
-  // 列表加载
   useEffect(() => {
     if (!info) return
     setLoading(true)
-    api.list(resource, { page, limit, search: search || undefined })
+    api.list(resource, { page, limit, search: search || undefined, ...fixedFilter })
       .then(r => { setRows(r.data); setTotal(r.total) })
       .catch(e => toast.error(e instanceof ApiError ? e.message : '加载失败'))
       .finally(() => setLoading(false))
-  }, [resource, info, page, limit, search])
+  }, [resource, info, page, limit, search, fixedFilter])
 
-  // resource 变化时重置
   useEffect(() => { setPage(1); setSearch('') }, [resource])
 
   const formCols = useMemo(() => {
@@ -88,12 +85,11 @@ export default function ResourceTable() {
         await api.update(resource, String(editing[info!.pk]), form)
         toast.success('更新成功')
       } else {
-        await api.create(resource, form)
+        await api.create(resource, { ...form, ...fixedFilter })
         toast.success('创建成功')
       }
       setDialogOpen(false)
-      // 重新加载
-      const r = await api.list(resource, { page, limit, search: search || undefined })
+      const r = await api.list(resource, { page, limit, search: search || undefined, ...fixedFilter })
       setRows(r.data); setTotal(r.total)
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : '操作失败')
@@ -105,7 +101,7 @@ export default function ResourceTable() {
     try {
       await api.remove(resource, String(row[info!.pk]))
       toast.success('删除成功')
-      const r = await api.list(resource, { page, limit, search: search || undefined })
+      const r = await api.list(resource, { page, limit, search: search || undefined, ...fixedFilter })
       setRows(r.data); setTotal(r.total)
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : '删除失败')
@@ -113,42 +109,37 @@ export default function ResourceTable() {
   }
 
   if (!info) {
-    return <div className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> 加载中…</div>
+    return <div className="flex items-center gap-2 text-muted-foreground"><IconLoader2 className="h-4 w-4 animate-spin" /> 加载中…</div>
   }
 
   return (
     <div className="space-y-4">
-      {/* 标题 + 描述 */}
-      <div>
+      <div className="flex items-center justify-between">
         <h1 className="text-lg font-semibold">{info.label}</h1>
-        <p className="text-sm text-muted-foreground">{info.desc}</p>
-      </div>
-
-      {/* 工具栏 */}
-      <div className="flex items-center gap-2">
-        <div className="relative flex-1 max-w-xs">
-          <Search className="absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder={`搜索 ${info.search.join(', ')}…`}
-            value={search}
-            onChange={e => { setSearch(e.target.value); setPage(1) }}
-            className="pl-8"
-          />
+        <div className="flex items-center gap-2">
+          <div className="relative w-64">
+            <IconSearch className="absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder={`搜索 ${info.search.join(', ')}…`}
+              value={search}
+              onChange={e => { setSearch(e.target.value); setPage(1) }}
+              className="pl-8"
+            />
+          </div>
+          <Button onClick={openCreate} size="sm">
+            <IconPlus className="mr-1 h-4 w-4" />
+            新增
+          </Button>
         </div>
-        <Button onClick={openCreate} size="sm">
-          <Plus className="mr-1 h-4 w-4" />
-          新增
-        </Button>
       </div>
 
-      {/* 表格 */}
       <div className="rounded-md border">
         <Table>
           <TableHeader>
             <TableRow>
               {info.cols.map(c => (
                 <TableHead key={c} className="whitespace-nowrap">
-                  {c}
+                  {info.labels?.[c] || c}
                   {c === info.pk && <Badge variant="secondary" className="ml-1">PK</Badge>}
                 </TableHead>
               ))}
@@ -159,7 +150,7 @@ export default function ResourceTable() {
             {loading ? (
               <TableRow>
                 <TableCell colSpan={info.cols.length + 1} className="h-24 text-center text-muted-foreground">
-                  <Loader2 className="mx-auto h-4 w-4 animate-spin" />
+                  <IconLoader2 className="mx-auto h-4 w-4 animate-spin" />
                 </TableCell>
               </TableRow>
             ) : rows.length === 0 ? (
@@ -181,10 +172,10 @@ export default function ResourceTable() {
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-1">
                       <Button variant="ghost" size="icon" onClick={() => openEdit(row)} title="编辑">
-                        <Pencil className="h-4 w-4" />
+                        <IconPencil className="h-4 w-4" />
                       </Button>
                       <Button variant="ghost" size="icon" onClick={() => handleDelete(row)} title="删除">
-                        <Trash2 className="h-4 w-4 text-destructive" />
+                        <IconTrash className="h-4 w-4 text-destructive" />
                       </Button>
                     </div>
                   </TableCell>
@@ -195,26 +186,23 @@ export default function ResourceTable() {
         </Table>
       </div>
 
-      {/* 分页 */}
       <div className="flex items-center justify-between text-sm">
         <span className="text-muted-foreground">共 {total} 条</span>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>
-            <ChevronLeft className="h-4 w-4" />
+            <IconChevronLeft className="h-4 w-4" />
           </Button>
           <span>{page} / {totalPages || 1}</span>
           <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage(p => p + 1)}>
-            <ChevronRight className="h-4 w-4" />
+            <IconChevronRight className="h-4 w-4" />
           </Button>
         </div>
       </div>
 
-      {/* 新增/编辑 Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{editing ? `编辑${info.label}` : `新增${info.label}`}</DialogTitle>
-            <DialogDescription>{info.desc}</DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
             {formCols.map(col => {

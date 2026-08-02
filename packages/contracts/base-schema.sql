@@ -1,4 +1,4 @@
--- base.db schema 契约 —— jijieji 基础数据中心
+-- base.db schema 契约 —— jijieji 集解综合管理后台
 -- 这是跨服务只读契约（见 ADR-0006、CONTEXT-MAP.md）。base-data 服务执行本文件建表；
 -- 各业务用 readonly=true 连接消费。schema 变更走版本化，业务按此契约读。
 -- 域术语见 services/base-data/CONTEXT.md
@@ -9,8 +9,14 @@ PRAGMA foreign_keys = ON;
 -- ---- 地理 ----
 CREATE TABLE IF NOT EXISTS countries (
   code TEXT PRIMARY KEY,          -- ISO 3166-1 alpha-2: US, CN, VN
-  name TEXT NOT NULL,
-  name_zh TEXT                    -- 中文名（可选）
+  name TEXT NOT NULL,             -- 英文短名称
+  name_zh TEXT,                   -- 中文名
+  alpha_3 TEXT,                   -- ISO 3166-1 alpha-3: USA, CHN
+  numeric_code TEXT,              -- ISO 3166-1 numeric: 840, 156
+  iso3166_2 TEXT,                 -- ISO 3166-2 引用: ISO 3166-2:CN
+  is_sovereign INTEGER DEFAULT 1, -- 是否独立主权 (1=是, 0=否)
+  flag_code TEXT,                 -- 国旗代码，默认同 code；可指定如 TW→TW 用联合国旗
+  visible INTEGER DEFAULT 1       -- 是否可见 (1=可见, 0=隐藏)
 );
 
 CREATE TABLE IF NOT EXISTS regions (
@@ -36,53 +42,131 @@ CREATE TABLE IF NOT EXISTS cities (
 CREATE INDEX IF NOT EXISTS idx_cities_country ON cities(country_code);
 CREATE INDEX IF NOT EXISTS idx_cities_region ON cities(region_code);
 
--- ---- 机场 ----
+-- ---- 机场（22 字段统一 Schema）----
 CREATE TABLE IF NOT EXISTS airports (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  iata TEXT UNIQUE,               -- PEK, PKX, HAN（可空但存在则唯一）
-  icao TEXT,                      -- ZBAA
+  ident TEXT,                     -- 综合标识码（如 00AK）
+  type TEXT,                      -- large_airport / medium_airport / small_airport / heliport / seaplane_base / balloonport / closed
   name TEXT NOT NULL,
-  city_id INTEGER,                -- 关联 cities.id（多机场共挂一城）
-  country_code TEXT NOT NULL,
-  lat REAL NOT NULL,
-  lng REAL NOT NULL,
-  type TEXT,                      -- large_airport / medium_airport / small_airport
-  scheduled_service INTEGER DEFAULT 0,
-  FOREIGN KEY (city_id) REFERENCES cities(id),
-  FOREIGN KEY (country_code) REFERENCES countries(code)
+  name_zh TEXT,                   -- 机场中文名称
+  latitude_deg REAL,              -- 纬度 WGS84
+  longitude_deg REAL,             -- 经度 WGS84
+  elevation_ft INTEGER,           -- 海拔（英尺）
+  continent TEXT,                 -- 大洲二位码 AF/AN/AS/EU/NA/OC/SA
+  iso_country TEXT,               -- ISO 3166-1 alpha-2 国家码
+  iso_region TEXT,                -- ISO 3166-2 行政区代码 US-AK / CN-BJ
+  municipality TEXT,              -- 所在城市/市镇
+  scheduled_service INTEGER DEFAULT 0,  -- 0/1 是否有定期商业航班
+  icao_code TEXT,                 -- 4 位 ICAO 代码（非 4 位不写入此列）
+  iata_code TEXT UNIQUE,           -- 3 位 IATA 代码（FK 引用需 UNIQUE）
+  gps_code TEXT,                  -- GPS/导航代码
+  local_code TEXT,                -- 地方/民航局代码
+  runway_count INTEGER,           -- 跑道数量
+  longest_runway_ft INTEGER,      -- 最长跑道长度（英尺）
+  home_link TEXT,                 -- 机场官方网站
+  slug TEXT,                      -- URL 友好别名
+  keywords TEXT,                  -- 别名/搜索关键词
+  FOREIGN KEY (iso_country) REFERENCES countries(code)
 );
-CREATE INDEX IF NOT EXISTS idx_airports_iata ON airports(iata);
-CREATE INDEX IF NOT EXISTS idx_airports_city ON airports(city_id);
-CREATE INDEX IF NOT EXISTS idx_airports_country ON airports(country_code);
+CREATE INDEX IF NOT EXISTS idx_airports_ident ON airports(ident);
+CREATE INDEX IF NOT EXISTS idx_airports_iata ON airports(iata_code);
+CREATE INDEX IF NOT EXISTS idx_airports_icao ON airports(icao_code);
+CREATE INDEX IF NOT EXISTS idx_airports_country ON airports(iso_country);
+CREATE INDEX IF NOT EXISTS idx_airports_type ON airports(type);
 
 -- ---- 航司 ----
 CREATE TABLE IF NOT EXISTS airlines (
-  iata TEXT PRIMARY KEY,          -- CA, VN（两字码）
-  icao TEXT,                      -- CCA
-  name TEXT NOT NULL,
-  country_code TEXT,              -- 所属国
-  alliance TEXT,                  -- 联盟（可空）
+  id INTEGER PRIMARY KEY,
+  iata TEXT UNIQUE,                  -- 2-letter IATA code (CA, VN)
+  icao TEXT,                         -- 3-letter ICAO code (CCA)
+  name TEXT NOT NULL,                -- Full airline name
+  alias TEXT,                        -- Callsign/alias
+  country_code TEXT,                 -- Country ISO code
+  active INTEGER DEFAULT 1,          -- 1=active, 0=inactive
+  name_zh TEXT,                      -- Chinese name
   FOREIGN KEY (country_code) REFERENCES countries(code)
 );
+CREATE INDEX IF NOT EXISTS idx_airlines_iata ON airlines(iata);
+CREATE INDEX IF NOT EXISTS idx_airlines_icao ON airlines(icao);
+CREATE INDEX IF NOT EXISTS idx_airlines_country ON airlines(country_code);
 
--- ---- 航班计划（周期性排班，国内为主）----
+-- ---- 航班规划数据（民航批复飞行计划）----
 CREATE TABLE IF NOT EXISTS flight_schedules (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  airline_iata TEXT NOT NULL,     -- 引用 airlines.iata
-  flight_no TEXT NOT NULL,        -- CA1231
-  dep_airport_iata TEXT NOT NULL, -- 引用 airports.iata
-  arr_airport_iata TEXT NOT NULL,
-  dep_time TEXT,                  -- 08:00（当地时间，HH:MM）
-  arr_time TEXT,                  -- 11:00
-  days_of_week TEXT,              -- "1,2,3,4,5" 周一到周日=1..7
-  effective_from TEXT,            -- ISO 日期
-  effective_to TEXT,
-  FOREIGN KEY (airline_iata) REFERENCES airlines(iata),
-  FOREIGN KEY (dep_airport_iata) REFERENCES airports(iata),
-  FOREIGN KEY (arr_airport_iata) REFERENCES airports(iata)
+  flight_no TEXT NOT NULL,          -- 航班号 CSC3053
+  airline_code TEXT,                 -- 航司代码（IATA或ICAO，从航班号提取）
+  aircraft_type TEXT,                -- 机型代码 321/320/B748
+  dep_airport TEXT,                  -- 出发机场 ICAO 四字码
+  arr_airport TEXT,                  -- 到达机场 ICAO 四字码
+  dep_time TEXT,                     -- 起飞时间 HH:MM
+  arr_time TEXT,                     -- 到达时间 HH:MM
+  days_of_week TEXT,                 -- 班期 "1,3,5,7"
+  effective_from TEXT,               -- 生效日 2026-03-29
+  effective_to TEXT,                 -- 截止日 2026-10-24
+  route_code TEXT,                   -- 航路代号
+  route TEXT,                        -- 航路
+  approval_no TEXT,                  -- 批准号
+  mission_type TEXT,                 -- 任务性质
+  cargo_type TEXT,                   -- 客货性质
+  source TEXT,                       -- 数据来源
+  segment_no INTEGER DEFAULT 1,      -- 航段序号（多航段时）
+  flight_duration INTEGER,           -- 航程时间（分钟）
+  -- 冗余字段（由同步脚本从航司/机场/机型表批量填充）
+  airline_name TEXT,
+  airline_name_zh TEXT,
+  dep_airport_name TEXT,
+  dep_airport_name_zh TEXT,
+  arr_airport_name TEXT,
+  arr_airport_name_zh TEXT,
+  aircraft_name TEXT,
+  aircraft_name_zh TEXT
 );
-CREATE INDEX IF NOT EXISTS idx_fs_route ON flight_schedules(dep_airport_iata, arr_airport_iata);
-CREATE INDEX IF NOT EXISTS idx_fs_airline ON flight_schedules(airline_iata);
+CREATE INDEX IF NOT EXISTS idx_fs_route ON flight_schedules(dep_airport, arr_airport);
+CREATE INDEX IF NOT EXISTS idx_fs_airline ON flight_schedules(airline_code);
+CREATE INDEX IF NOT EXISTS idx_fs_flightno ON flight_schedules(flight_no);
+CREATE INDEX IF NOT EXISTS idx_fs_source ON flight_schedules(source);
+
+-- ---- 机型 ----
+CREATE TABLE IF NOT EXISTS planes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,                -- Full aircraft name
+  name_zh TEXT,                      -- Chinese name
+  iata_code TEXT,                    -- 3-letter IATA code
+  icao_code TEXT,                    -- 4-letter ICAO code
+  manufacturer TEXT,                 -- Manufacturer (derived from name)
+  manufacturer_zh TEXT,              -- Manufacturer Chinese name
+  UNIQUE(iata_code, icao_code)
+);
+
+-- ---- 飞机制造商 ----
+CREATE TABLE IF NOT EXISTS manufacturers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL UNIQUE,         -- 英文名
+  name_zh TEXT,                      -- 中文名
+  country_code TEXT,                 -- 国家代码
+  logo_url TEXT,                     -- Logo URL（七牛云）
+  description TEXT                   -- 简介
+);
+CREATE INDEX IF NOT EXISTS idx_planes_iata ON planes(iata_code);
+CREATE INDEX IF NOT EXISTS idx_planes_icao ON planes(icao_code);
+
+-- ---- 历史航线 ----
+CREATE TABLE IF NOT EXISTS routes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  airline_code TEXT,                 -- IATA or ICAO code of airline
+  airline_id INTEGER,                -- OpenFlights airline ID
+  source_airport TEXT,               -- IATA/ICAO source airport code
+  source_airport_id INTEGER,         -- OpenFlights airport ID
+  dest_airport TEXT,                 -- IATA/ICAO destination airport code
+  dest_airport_id INTEGER,           -- OpenFlights airport ID
+  codeshare TEXT,                    -- "Y" if codeshare, empty otherwise
+  stops INTEGER DEFAULT 0,           -- Number of stops (0=direct)
+  equipment TEXT                     -- Plane type IATA codes (space-separated)
+);
+CREATE INDEX IF NOT EXISTS idx_routes_airline ON routes(airline_code);
+CREATE INDEX IF NOT EXISTS idx_routes_source ON routes(source_airport);
+CREATE INDEX IF NOT EXISTS idx_routes_dest ON routes(dest_airport);
+CREATE INDEX IF NOT EXISTS idx_routes_pair ON routes(source_airport, dest_airport);
 
 -- ---- 城市指标（EAV：静态 + 季节性同表）----
 CREATE TABLE IF NOT EXISTS city_metrics (
@@ -113,3 +197,16 @@ CREATE TABLE IF NOT EXISTS attractions (
   FOREIGN KEY (city_code) REFERENCES cities(code)
 );
 CREATE INDEX IF NOT EXISTS idx_attr_city ON attractions(city_code);
+
+-- ---- Logo 图片（七牛云对象存储）----
+CREATE TABLE IF NOT EXISTS logos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  entity_type TEXT NOT NULL,        -- 'airline' / 'manufacturer'
+  entity_code TEXT NOT NULL,        -- IATA/ICAO 代码 或 制造商英文名
+  logo_type TEXT NOT NULL,          -- 'flightaware' / 'fr24_banner' / 'radarbox_banner' / 'radarbox_logo'
+  qiniu_key TEXT NOT NULL,          -- 七牛云存储 key
+  url TEXT,                         -- 完整访问 URL
+  created_at TEXT NOT NULL,
+  UNIQUE(entity_type, entity_code, logo_type)
+);
+CREATE INDEX IF NOT EXISTS idx_logos_entity ON logos(entity_type, entity_code);

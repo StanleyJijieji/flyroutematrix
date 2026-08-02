@@ -13,7 +13,7 @@ const ROOT = __dirname;
 const DATA_DIR = path.join(ROOT, '..', 'data');
 const DB_PATH = path.join(DATA_DIR, 'app.db');
 
-// base.db 只读连接（基础数据中心维护，各业务只读消费）
+// base.db 只读连接（集解综合管理后台维护，各业务只读消费）
 const BASE_DB_PATH = process.env.BASE_DB_PATH || path.join(ROOT, '..', '..', 'base-data', 'data', 'base.db');
 
 fs.mkdirSync(DATA_DIR, { recursive: true });

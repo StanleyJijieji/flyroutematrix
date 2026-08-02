@@ -11,6 +11,8 @@ module.exports = {
       name: 'user-center',
       cwd: './services/user-center',
       script: 'server.js',
+      exec_mode: 'fork',
+      node_args: '--experimental-sqlite',
       env: {
         PORT: 3001,
         HOST: '127.0.0.1',
@@ -28,6 +30,8 @@ module.exports = {
       name: 'base-data',
       cwd: './services/base-data',
       script: 'server.js',
+      exec_mode: 'fork',
+      node_args: '--experimental-sqlite',
       env: {
         PORT: 3002,
         HOST: '127.0.0.1',
@@ -44,6 +48,8 @@ module.exports = {
       name: 'flyroutematrix',
       cwd: './services/flyroutematrix',
       script: 'server.js',
+      exec_mode: 'fork',
+      node_args: '--experimental-sqlite',
       env: {
         PORT: 3000,
         HOST: '127.0.0.1',

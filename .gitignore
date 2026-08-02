@@ -10,6 +10,7 @@ keys/
 # 含密钥的本地配置
 email.config.json
 ai.config.json
+qiniu.config.json
 *.local.json
 # 前端构建产物
 **/frontend/dist/

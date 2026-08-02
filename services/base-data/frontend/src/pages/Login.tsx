@@ -30,12 +30,12 @@ export default function Login() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-muted/50">
       <div className="w-full max-w-sm rounded-lg border bg-card p-8 shadow-lg">
-        <h1 className="mb-1 text-xl font-semibold">基础数据管理后台</h1>
-        <p className="mb-6 text-sm text-muted-foreground">jijieji.com · 独立 admin 账户体系</p>
+        <h1 className="mb-1 text-xl font-semibold">集解综合管理后台</h1>
+        <p className="mb-6 text-sm text-muted-foreground">jijieji.com · 集解综合管理后台</p>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="email">邮箱</Label>
-            <Input id="email" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="admin@jijieji.com" required />
+            <Input id="email" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="请输入邮箱" required />
           </div>
           <div className="space-y-2">
             <Label htmlFor="password">密码</Label>

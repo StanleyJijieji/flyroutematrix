@@ -29,13 +29,14 @@ async function listAirports(req, res) {
   const country = url.searchParams.get('country');
   const q = url.searchParams.get('q');
   const largeOnly = url.searchParams.get('large') === '1';
-  let sql = `SELECT a.id, a.iata, a.icao, a.name, a.lat, a.lng, a.type, a.scheduled_service,
-                    a.city_id, ci.name as city_name, ci.code as city_code, a.country_code
-             FROM airports a
-             LEFT JOIN cities ci ON a.city_id = ci.id`;
+  let sql = `SELECT a.id, a.iata_code AS iata, a.icao_code AS icao, a.name,
+                    a.latitude_deg AS lat, a.longitude_deg AS lng, a.type,
+                    a.scheduled_service, a.municipality AS city_name,
+                    a.iso_country AS country_code, a.ident
+             FROM airports a`;
   const conditions = [], params = [];
-  if (country) { conditions.push('a.country_code=?'); params.push(country.toUpperCase()); }
-  if (q) { conditions.push('(a.name LIKE ? OR a.iata LIKE ? OR ci.name LIKE ?)'); params.push(`%${q}%`, `%${q.toUpperCase()}%`, `%${q}%`); }
+  if (country) { conditions.push('a.iso_country=?'); params.push(country.toUpperCase()); }
+  if (q) { conditions.push('(a.name LIKE ? OR a.iata_code LIKE ? OR a.municipality LIKE ?)'); params.push(`%${q}%`, `%${q.toUpperCase()}%`, `%${q}%`); }
   if (largeOnly) { conditions.push("a.type='large_airport'"); }
   if (conditions.length) sql += ' WHERE ' + conditions.join(' AND ');
   sql += ' ORDER BY a.scheduled_service DESC, a.type DESC LIMIT 200';

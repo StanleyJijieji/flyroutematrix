@@ -1,6 +1,6 @@
 'use strict';
 /*
- * 基础数据中心 + 管理后台 · 主服务
+ * 集解综合管理后台 · 主服务
  * base.db 唯一 writer；admin 独立账户（HMAC 令牌）；通用 CRUD + API 表文档。
  * 各业务只读直连 base.db，不调本服务（ADR-0006）。
  */
@@ -11,6 +11,7 @@ const { sendJSON, corsHeaders, readJSON } = require('./lib/http');
 const adminAuth = require('./lib/admin-auth');
 const crud = require('./lib/crud');
 const { RESOURCES } = require('./lib/resources');
+const userDb = require('./lib/user-db');
 
 const PORT = process.env.PORT || 3002;
 const HOST = process.env.HOST || '0.0.0.0';
@@ -64,6 +65,14 @@ async function handle(req, res) {
     return adminAuth.requireAdmin(crud.docs)(req, res);
   }
 
+  // 用户管理（读 user-center 的 users.db）
+  if (rest.length === 1 && rest[0] === 'users' && req.method === 'GET') {
+    return adminAuth.requireAdmin(handleListUsers)(req, res, Object.fromEntries(url.searchParams));
+  }
+  if (rest.length === 2 && rest[0] === 'users' && rest[1] === 'reset-password' && req.method === 'POST') {
+    return adminAuth.requireAdmin(handleResetPassword)(req, res);
+  }
+
   const resource = rest[0];
   const isResource = resource && Object.prototype.hasOwnProperty.call(RESOURCES, resource);
 
@@ -88,6 +97,32 @@ async function handle(req, res) {
   return sendJSON(res, 404, { ok: false, error: '未找到' });
 }
 
+async function handleListUsers(req, res, query) {
+  const page = Math.max(1, parseInt(query.page) || 1);
+  const limit = Math.min(500, Math.max(1, parseInt(query.limit) || 50));
+  const search = (query.search || '').trim();
+  try {
+    const { rows, total } = userDb.listUsers({ page, limit, search });
+    return sendJSON(res, 200, { ok: true, data: rows, total, page, limit });
+  } catch (e) {
+    return sendJSON(res, 500, { ok: false, error: '读取用户数据失败: ' + e.message });
+  }
+}
+
+async function handleResetPassword(req, res) {
+  const { userId, newPassword } = await readJSON(req);
+  if (!userId || !newPassword || newPassword.length < 6) {
+    return sendJSON(res, 400, { ok: false, error: '用户ID和新密码必填，密码至少6位' });
+  }
+  try {
+    const ok = userDb.resetPassword(userId, newPassword);
+    if (!ok) return sendJSON(res, 404, { ok: false, error: '用户不存在' });
+    return sendJSON(res, 200, { ok: true });
+  } catch (e) {
+    return sendJSON(res, 500, { ok: false, error: '重置密码失败: ' + e.message });
+  }
+}
+
 const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') { res.writeHead(204, corsHeaders()); res.end(); return; }
   // 统一加 CORS
@@ -101,7 +136,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`基础数据中心已启动: http://localhost:${PORT}`);
+  console.log(`集解综合管理后台已启动: http://localhost:${PORT}`);
   console.log(`  admin API: /api/admin/*   文档: GET /api/admin/docs`);
   console.log(`  迁移旧数据: npm run migrate`);
 });

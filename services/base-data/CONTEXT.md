@@ -1,4 +1,4 @@
-# 基础数据中心 (Base Data)
+# 集解综合管理后台 (Base Data Admin)
 
 平台共享的参考数据：地理、机场、航司、航班、城市指标、景点。各业务只读直连 `base.db` 消费；管理后台是唯一 writer。schema 即跨服务契约（见根 [CONTEXT-MAP.md](../../CONTEXT-MAP.md)）。
 

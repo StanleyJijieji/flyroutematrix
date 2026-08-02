@@ -2,14 +2,30 @@
   "name": "base-data",
   "version": "0.1.0",
   "private": true,
-  "description": "jijieji 基础数据中心 + 统一管理后台 — base.db 唯一 writer，admin 独立账户",
+  "description": "集解综合管理后台 — base.db 唯一 writer，admin 独立账户",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
     "migrate": "node migrate-from-appdb.js",
+    "seed:countries": "node seed-countries.js",
+    "seed:airports": "node seed-airports.js",
+    "seed:airlines": "node seed-airlines.js",
+    "seed:planes": "node seed-planes.js",
+    "seed:planes-zh": "node seed-planes-zh.js",
+    "seed:manufacturers": "node seed-manufacturers.js",
+    "seed:routes": "node seed-routes.js",
+    "seed:airlines-zh": "node seed-airlines-zh.js",
+    "seed:logos": "node seed-logos.js",
+    "seed:flight-schedules": "node seed-flight-schedules.js",
+    "sync:flight-names": "node sync-flight-names.js",
+    "seed:airports-zh": "node seed-airports-zh.js",
     "build:frontend": "cd frontend && npm run build"
   },
-  "engines": { "node": ">=22.5.0" },
-  "dependencies": {}
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "dependencies": {
+    "qiniu": "^7.15.2"
+  }
 }

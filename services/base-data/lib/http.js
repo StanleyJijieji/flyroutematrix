@@ -1,6 +1,6 @@
 'use strict';
 /*
- * 基础数据中心 · HTTP 工具（照搬 sparrow，去 session cookie）
+ * 集解综合管理后台 · HTTP 工具（照搬 sparrow，去 session cookie）
  */
 const crypto = require('node:crypto');
 

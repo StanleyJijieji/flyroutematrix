@@ -139,6 +139,7 @@ async function login(req, res) {
   if (!e || !isEmail(e)) return sendJSON(res, 400, { ok: false, error: '邮箱格式不正确' });
   const user = findUserByEmail(e);
   if (!user || !verifyPassword(pw, user.password_hash)) return sendJSON(res, 401, { ok: false, error: '邮箱或密码错误' });
+  run('UPDATE users SET last_login_at = ? WHERE id = ?', nowISO(), user.id);
   const token = issueToken(user);
   return sendJSON(res, 200, { ok: true, token, user: { id: user.id, email: user.email } });
 }

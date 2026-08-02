@@ -17,7 +17,8 @@ db.exec(`
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     email TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    last_login_at TEXT
   );
   CREATE TABLE IF NOT EXISTS verify_codes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -30,6 +31,9 @@ db.exec(`
   );
   CREATE INDEX IF NOT EXISTS idx_vc_email_type ON verify_codes(email, type);
 `);
+
+// Migration: 添加 last_login_at 列（已有库兼容）
+try { db.exec('ALTER TABLE users ADD COLUMN last_login_at TEXT'); } catch (_) { /* 列已存在 */ }
 
 function nowISO() { return new Date().toISOString(); }
 function all(sql, ...p) { return db.prepare(sql).all(...p); }

@@ -5,7 +5,7 @@ jijieji.com 平台由共享基础设施 + 多个独立业务组成。各业务�
 ## Contexts
 
 - [User Center](./services/user-center/CONTEXT.md) — 平台统一身份服务：注册/登录/改密，签发签名令牌。各业务运行时本地验签，不调它。
-- [Base Data](./services/base-data/CONTEXT.md) — 基础数据中心 + 统一管理后台（同进程同库）：航司、机场、城市、地域、景点、国内航班等参考数据；后台管理这些数据。各业务只读直连其库。
+- [Base Data](./services/base-data/CONTEXT.md) — 集解综合管理后台（同进程同库）：航司、机场、城市、地域、景点、国内航班等参考数据；后台管理这些数据。各业务只读直连其库。
 - [Route Matrix](./services/flyroutematrix/CONTEXT.md) — 航线矩阵业务：给定起终点时间算最划算方案。消费 user-center（登录）与 base-data（城市/机场只读），自有业务库存票组/备用价格/求解记录。
 
 ## Relationships
