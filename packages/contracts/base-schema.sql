@@ -279,7 +279,8 @@ CREATE TABLE IF NOT EXISTS currencies (
   minor_unit INTEGER,             -- 辅助单位小数位
   country_codes TEXT,             -- 使用该货币的国家代码（逗号分隔 α2）
   countries TEXT,                 -- 使用该货币的国家名称
-  has_rate INTEGER DEFAULT 0      -- 是否有汇率数据（Frankfurter API 支持）
+  has_rate INTEGER DEFAULT 0,     -- 是否有汇率数据（Frankfurter API 支持）
+  flag_code TEXT                  -- 国旗代码：EUR→eu，其余默认取 country_codes 第一个；可覆盖
 );
 
 -- 参考汇率（欧洲央行数据，via frankfurter.dev）

@@ -109,9 +109,9 @@ const RESOURCES = {
   },
   currencies: {
     label: '货币', table: 'currencies', pk: 'code', pkType: 'text',
-    cols: ['code', 'numeric_code', 'name', 'name_zh', 'symbol', 'minor_unit', 'countries', 'has_rate'],
+    cols: ['code', 'numeric_code', 'name', 'name_zh', 'symbol', 'minor_unit', 'countries', 'has_rate', 'flag_code'],
     search: ['code', 'name', 'name_zh', 'countries'],
-    labels: { code: '代码', numeric_code: '数字代码', name: '英文名', name_zh: '中文名', symbol: '符号', minor_unit: '小数位', country_codes: '国家代码', countries: '使用国家', has_rate: '有汇率' },
+    labels: { code: '代码', numeric_code: '数字代码', name: '英文名', name_zh: '中文名', symbol: '符号', minor_unit: '小数位', country_codes: '国家代码', countries: '使用国家', has_rate: '有汇率', flag_code: '国旗代码' },
     desc: 'ISO 4217 货币代码',
     fields: [
       { name: 'code', type: 'TEXT PK', desc: 'ISO 4217 三位字母代码' },
@@ -123,6 +123,7 @@ const RESOURCES = {
       { name: 'country_codes', type: 'TEXT', desc: '使用国家代码（逗号分隔）' },
       { name: 'countries', type: 'TEXT', desc: '使用国家名称' },
       { name: 'has_rate', type: 'INTEGER', desc: '是否有汇率数据' },
+      { name: 'flag_code', type: 'TEXT', desc: '国旗代码：EUR→eu，其余默认取 country_codes 第一个；可覆盖' },
     ],
   },
   exchange_rates: {

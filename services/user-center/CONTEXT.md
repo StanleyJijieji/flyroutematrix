@@ -24,3 +24,4 @@ _Avoid_: session（无服务端 session——本地验签不需要）
 ## Flagged ambiguities
 
 - "session"——resolved：JWT 模式下**无服务端 session**。现有航线矩阵的 `sessions` 表是旧 session 模式遗留，迁移时废弃；user-center 只存 `users` + `verify_codes`。
+- "OSS 登录"——resolved：指**现有 user-center 的 JWT 登录体系**（邮箱+密码+验证码 + Ed25519 JWT，各业务本地验签），**非 OAuth/OIDC**。兄弟项目接入 = 文档化该体系 + 可复用 prompt，不新增协议层（见 ADR-0005）。

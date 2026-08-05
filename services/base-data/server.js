@@ -12,6 +12,7 @@ const adminAuth = require('./lib/admin-auth');
 const crud = require('./lib/crud');
 const { RESOURCES } = require('./lib/resources');
 const userDb = require('./lib/user-db');
+const publicApi = require('./lib/public-api');
 
 const PORT = process.env.PORT || 3002;
 const HOST = process.env.HOST || '0.0.0.0';
@@ -61,6 +62,15 @@ async function handle(req, res) {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end('<meta charset="utf-8"><title>base-data admin</title><p>admin 前端未构建。运行 <code>cd frontend && npm run build</code>。API 文档见 <code>GET /api/admin/docs</code>。</p>');
     }
+    return sendJSON(res, 404, { ok: false, error: '未找到' });
+  }
+
+  // /api/public/*  公开只读、无 admin 鉴权（ADR-0010）
+  if (segs[0] === 'api' && segs[1] === 'public') {
+    const rest = segs.slice(2);
+    if (rest[0] === 'exchange' && rest[1] === 'convert' && req.method === 'GET') return publicApi.exchangeConvert(req, res, Object.fromEntries(url.searchParams));
+    if (rest[0] === 'exchange' && rest[1] === 'rate' && req.method === 'GET') return publicApi.exchangeRate(req, res, Object.fromEntries(url.searchParams));
+    if (rest[0] === 'flights' && req.method === 'GET') return publicApi.flights(req, res, Object.fromEntries(url.searchParams));
     return sendJSON(res, 404, { ok: false, error: '未找到' });
   }
 

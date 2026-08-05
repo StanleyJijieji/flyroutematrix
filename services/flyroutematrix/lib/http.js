@@ -39,11 +39,21 @@ function normalizeEmail(email) {
 
 function isEmail(s) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s); }
 
-/** 从 Authorization 头提取 Bearer token */
-function getBearerToken(req) {
+/** 从 Cookie 头或 Authorization 头提取 token（ADR-0009：cookie 优先，Bearer fallback） */
+function getToken(req) {
+  const c = req.headers.cookie;
+  if (c) {
+    for (const part of c.split(';')) {
+      const idx = part.indexOf('=');
+      if (idx !== -1 && part.slice(0, idx).trim() === 'token') {
+        const v = part.slice(idx + 1).trim();
+        if (v) return v;
+      }
+    }
+  }
   const h = req.headers['authorization'] || req.headers['Authorization'] || '';
   const m = h.match(/^Bearer\s+(.+)$/i);
   return m ? m[1].trim() : null;
 }
 
-module.exports = { readBody, readJSON, sendJSON, normalizeEmail, isEmail, getBearerToken };
+module.exports = { readBody, readJSON, sendJSON, normalizeEmail, isEmail, getToken, getBearerToken: getToken };

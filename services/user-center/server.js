@@ -15,6 +15,7 @@ const routes = [
   ['POST', '/api/auth/register',    auth.register],
   ['POST', '/api/auth/login',       auth.login],
   ['POST', '/api/auth/reset',       auth.reset],
+  ['POST', '/api/auth/logout',      auth.logout],
   ['GET',  '/api/auth/public-key',  auth.publicKey],
   ['GET',  '/api/auth/me',          auth.me],
 ];

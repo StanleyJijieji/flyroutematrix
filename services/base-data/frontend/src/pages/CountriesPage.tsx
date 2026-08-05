@@ -438,7 +438,7 @@ export default function CountriesPage() {
       </div>
 
       <Tabs defaultValue="countries">
-        <TabsList className="w-full">
+        <TabsList>
           <TabsTrigger value="countries">国家地区</TabsTrigger>
           <TabsTrigger value="regions">省级行政区</TabsTrigger>
           <TabsTrigger value="world_regions">大洲</TabsTrigger>

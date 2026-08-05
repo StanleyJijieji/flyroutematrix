@@ -192,7 +192,6 @@ export default function Layout() {
             <IconLayoutDashboard className="h-5 w-5 shrink-0" />
             <span className="font-semibold">综合管理后台</span>
           </div>
-          <span className="ml-7 text-[10px] text-muted-foreground">v1.0.1</span>
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto p-2">
           {navItems}
@@ -210,7 +209,6 @@ export default function Layout() {
                 <IconLayoutDashboard className="h-5 w-5 shrink-0" />
                 <span className="font-semibold">综合管理后台</span>
               </div>
-              <span className="text-[10px] text-muted-foreground">v1.0.1</span>
               <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(false)}>
                 <IconX className="h-5 w-5" />
               </Button>
@@ -231,7 +229,6 @@ export default function Layout() {
           </Button>
           <div className="flex flex-col">
             <span className="font-semibold leading-tight">综合管理后台</span>
-            <span className="text-[10px] text-muted-foreground">v1.0.1</span>
           </div>
         </header>
         {/* 航班数据更新提醒（每年2月、9月） */}

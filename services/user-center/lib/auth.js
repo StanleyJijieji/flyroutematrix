@@ -10,6 +10,7 @@ const { get, run, nowISO } = require('./db');
 const {
   readJSON, sendJSON, genCode, normalizeEmail, isEmail,
   hashPassword, verifyPassword, getBearerToken,
+  setAuthCookie, clearAuthCookie, getCookieToken,
 } = require('./http');
 const { signToken, verifyToken } = require('../../../packages/contracts/jwt');
 const { privateKey, publicKey: pubKeyPem } = require('./keys');
@@ -128,7 +129,8 @@ async function register(req, res) {
   const id = createUser(e, hashPassword(pw));
   run('UPDATE verify_codes SET used=1 WHERE id=?', codeRow.id);
   const token = issueToken({ id, email: e });
-  return sendJSON(res, 200, { ok: true, token, user: { id, email: e } });
+  setAuthCookie(res, token);
+  return sendJSON(res, 200, { ok: true, user: { id, email: e } });
 }
 
 // POST /api/auth/login  {email, password}
@@ -141,7 +143,8 @@ async function login(req, res) {
   if (!user || !verifyPassword(pw, user.password_hash)) return sendJSON(res, 401, { ok: false, error: '邮箱或密码错误' });
   run('UPDATE users SET last_login_at = ? WHERE id = ?', nowISO(), user.id);
   const token = issueToken(user);
-  return sendJSON(res, 200, { ok: true, token, user: { id: user.id, email: user.email } });
+  setAuthCookie(res, token);
+  return sendJSON(res, 200, { ok: true, user: { id: user.id, email: user.email } });
 }
 
 // POST /api/auth/reset  {email, code, newPassword}
@@ -160,7 +163,8 @@ async function reset(req, res) {
   run('UPDATE users SET password_hash=? WHERE id=?', hashPassword(pw), user.id);
   run('UPDATE verify_codes SET used=1 WHERE id=?', codeRow.id);
   const token = issueToken(user);
-  return sendJSON(res, 200, { ok: true, token, user: { id: user.id, email: user.email } });
+  setAuthCookie(res, token);
+  return sendJSON(res, 200, { ok: true, user: { id: user.id, email: user.email } });
 }
 
 // GET /api/auth/public-key  → 供各业务一次性拉取公钥并本地缓存（运行时不再依赖 user-center）
@@ -168,9 +172,9 @@ async function publicKey(req, res) {
   return sendJSON(res, 200, { ok: true, publicKey: pubKeyPem });
 }
 
-// GET /api/auth/me  (Authorization: Bearer <token>)  → 验令牌返用户（业务应本地验签，此接口仅供调试/确认）
+// GET /api/auth/me  (Cookie: token=<jwt> 或 Authorization: Bearer <token>)  → 验令牌返用户
 async function me(req, res) {
-  const token = getBearerToken(req);
+  const token = getCookieToken(req) || getBearerToken(req);
   if (!token) return sendJSON(res, 200, { ok: true, user: null });
   try {
     const p = verifyToken(token, pubKeyPem);
@@ -180,4 +184,10 @@ async function me(req, res) {
   }
 }
 
-module.exports = { sendCode, register, login, reset, publicKey, me };
+// POST /api/auth/logout  → 清除 token cookie
+async function logout(req, res) {
+  clearAuthCookie(res);
+  return sendJSON(res, 200, { ok: true });
+}
+
+module.exports = { sendCode, register, login, reset, publicKey, me, logout };

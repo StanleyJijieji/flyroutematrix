@@ -1,28 +1,15 @@
-// API 客户端 —— 自动注入 JWT（来自 user-center），401 时清除令牌
-const TOKEN_KEY = 'fly_token'
-
-export function getToken() {
-  return localStorage.getItem(TOKEN_KEY)
-}
-
-export function setToken(t) {
-  if (t) localStorage.setItem(TOKEN_KEY, t)
-  else localStorage.removeItem(TOKEN_KEY)
-}
-
+// API 客户端 —— token 走 httpOnly cookie（ADR-0009），credentials:'include' 自动携带
 // user-center 地址（登录/注册/改密走它，业务 API 走本服务）
 export const USER_CENTER_URL = import.meta.env.VITE_USER_CENTER_URL || 'http://localhost:3001'
 
 async function api(path, options = {}) {
   const url = path.startsWith('/') ? `/api${path}` : `/api/${path}`
-  const token = getToken()
   const headers = { 'Content-Type': 'application/json', ...options.headers }
-  if (token) headers['Authorization'] = `Bearer ${token}`
 
-  const res = await fetch(url, { ...options, headers })
+  const res = await fetch(url, { ...options, headers, credentials: 'include' })
 
   if (res.status === 401) {
-    setToken(null)
+    window.dispatchEvent(new Event('unauthorized'))
   }
 
   if (!res.ok) {

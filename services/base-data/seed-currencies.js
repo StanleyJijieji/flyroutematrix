@@ -129,7 +129,7 @@ for (let i = 1; i < csvLines.length; i++) {
 
 // 3. 写入数据库
 const insert = db.prepare(
-  'INSERT OR REPLACE INTO currencies (code, numeric_code, name, name_zh, symbol, minor_unit, country_codes, countries, has_rate) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+  'INSERT OR REPLACE INTO currencies (code, numeric_code, name, name_zh, symbol, minor_unit, country_codes, countries, has_rate, flag_code) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
 );
 
 db.exec('BEGIN');
@@ -137,6 +137,7 @@ let count = 0;
 for (const cur of currencies.values()) {
   const has_rate = HAS_RATE.has(cur.code) ? 1 : 0;
   const country_codes = cur.country_codes.length > 0 ? cur.country_codes.join(',') : null;
+  const flag_code = cur.code === 'EUR' ? 'eu' : (cur.country_codes[0] || null);
   insert.run(
     cur.code,
     cur.numeric_code,
@@ -147,6 +148,7 @@ for (const cur of currencies.values()) {
     country_codes,
     cur.countries,
     has_rate,
+    flag_code,
   );
   count++;
 }

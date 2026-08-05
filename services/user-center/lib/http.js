@@ -76,27 +76,53 @@ function getBearerToken(req) {
   return h.startsWith('Bearer ') ? h.slice(7).trim() : null;
 }
 
+/** 从 Cookie 头读 token（ADR-0009 cookie 传输） */
+function getCookieToken(req) {
+  const cookies = parseCookies(req.headers.cookie);
+  return cookies.token || null;
+}
+
 // ---- CORS ----
-// 业务前端跨域调用户中心。ALLOWED_ORIGINS 逗号分隔，或 * 放行全部（dev）。
-const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || '*').split(',').map(s => s.trim());
+// 业务前端跨域调用户中心（credentials 模式）。ALLOWED_ORIGINS 逗号分隔，不能用 *。
+const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
 
 function corsHeaders(req) {
   const origin = req.headers.origin;
-  let allow = '*';
-  if (!ALLOWED_ORIGINS.includes('*')) {
-    allow = (origin && ALLOWED_ORIGINS.includes(origin)) ? origin : '';
+  if (origin && ALLOWED_ORIGINS.includes(origin)) {
+    return {
+      'Access-Control-Allow-Origin': origin,
+      'Access-Control-Allow-Credentials': 'true',
+      'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+      'Access-Control-Max-Age': '86400',
+      'Vary': 'Origin',
+    };
   }
-  return {
-    'Access-Control-Allow-Origin': allow,
-    'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-    'Access-Control-Max-Age': '86400',
-    'Vary': 'Origin',
-  };
+  return {};
+}
+
+// ---- Auth Cookie（ADR-0009）----
+function buildCookie(value, maxAge) {
+  const parts = [`token=${value}`, 'Path=/', `Max-Age=${maxAge}`, 'SameSite=Lax', 'HttpOnly'];
+  const domain = process.env.COOKIE_DOMAIN;
+  if (domain) parts.push(`Domain=${domain}`);
+  if (process.env.COOKIE_SECURE !== 'false') parts.push('Secure');
+  return parts.join('; ');
+}
+
+/** 签发 token 到 httpOnly cookie（跨子域共享） */
+function setAuthCookie(res, token) {
+  res.setHeader('Set-Cookie', buildCookie(token, 604800));
+}
+
+/** 清除 token cookie（logout） */
+function clearAuthCookie(res) {
+  res.setHeader('Set-Cookie', buildCookie('', 0));
 }
 
 module.exports = {
   readBody, readJSON, sendJSON,
   genCode, normalizeEmail, isEmail, parseCookies,
-  hashPassword, verifyPassword, getBearerToken, corsHeaders,
+  hashPassword, verifyPassword, getBearerToken, getCookieToken, corsHeaders,
+  setAuthCookie, clearAuthCookie,
 };

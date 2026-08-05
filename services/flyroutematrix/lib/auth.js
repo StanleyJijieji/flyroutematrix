@@ -50,7 +50,7 @@ function verifyUser(token) {
  * 要求认证中间件。验签成功返回 email，失败发送 401 并返回 null。
  */
 function requireAuth(req, res) {
-  const token = getBearerToken(req);
+  const token = getToken(req);
   const payload = verifyUser(token);
   if (!payload) {
     sendJSON(res, 401, { ok: false, error: '未登录或令牌已过期' });

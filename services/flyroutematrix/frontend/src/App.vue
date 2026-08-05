@@ -1,6 +1,6 @@
 <script setup>
 import { ref, watch, onMounted, onBeforeUnmount, nextTick, shallowRef } from 'vue'
-import { get, setToken, getToken } from './api.js'
+import { get, USER_CENTER_URL } from './api.js'
 import AuthForm from './components/AuthForm.vue'
 import SolvePanel from './components/SolvePanel.vue'
 import FarePanel from './components/FarePanel.vue'
@@ -34,7 +34,6 @@ const tabs = [
 
 async function loadUser() {
   try {
-    if (!getToken()) { user.value = null; return }
     const res = await get('/auth/me')
     user.value = res.ok ? res.user : null
   } catch {
@@ -93,12 +92,22 @@ async function ensureCities(codes) {
 }
 
 async function logout() {
-  setToken(null)
+  try {
+    await fetch(`${USER_CENTER_URL}/api/auth/logout`, {
+      method: 'POST',
+      credentials: 'include',
+    })
+  } catch { /* ignore */ }
   user.value = null
   selectedCandidate.value = null
 }
 
 function handleAuthDone() { loadUser() }
+
+function onUnauthorized() {
+  user.value = null
+  selectedCandidate.value = null
+}
 
 // ---- 地球点位 ----
 function hotspotPoints() {
@@ -246,11 +255,13 @@ function onResize() {
 
 onMounted(async () => {
   window.addEventListener('resize', onResize)
+  window.addEventListener('unauthorized', onUnauthorized)
   await loadUser()
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('resize', onResize)
+  window.removeEventListener('unauthorized', onUnauthorized)
 })
 
 watch(user, async (u) => {

@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue'
-import { USER_CENTER_URL, setToken } from '../api.js'
+import { USER_CENTER_URL } from '../api.js'
 
 const emit = defineEmits(['done'])
 
@@ -28,6 +28,7 @@ async function ucPost(path, data) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
+    credentials: 'include',
   })
   const json = await res.json()
   if (!res.ok || json.ok === false) throw new Error(json.error || `HTTP ${res.status}`)
@@ -63,7 +64,6 @@ async function doLogin() {
   loading.value = true
   try {
     const res = await ucPost('/api/auth/login', { email: email.value, password: password.value })
-    setToken(res.token)
     emit('done')
   } catch (e) {
     error.value = e.message
@@ -85,7 +85,6 @@ async function doRegister() {
       code: code.value,
       password: password.value,
     })
-    setToken(res.token)
     emit('done')
   } catch (e) {
     error.value = e.message

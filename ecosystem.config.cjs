@@ -16,7 +16,9 @@ module.exports = {
       env: {
         PORT: 3001,
         HOST: '127.0.0.1',
-        ALLOWED_ORIGINS: '*',
+        ALLOWED_ORIGINS: 'https://fly.jijieji.com,https://admin.jijieji.com,http://localhost:5173',
+        COOKIE_DOMAIN: '.jijieji.com',
+        COOKIE_SECURE: 'true',
       },
       instances: 1,
       autorestart: true,
