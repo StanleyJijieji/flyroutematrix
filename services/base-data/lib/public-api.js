@@ -6,6 +6,21 @@
 const { db } = require('./db');
 const { sendJSON } = require('./http');
 const baseQueries = require('../../../packages/base-queries');
+const qiniu = require('./qiniu');
+
+function readBodyBuffer(req, limit = 2 * 1024 * 1024) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > limit) { reject(new Error('文件过大')); req.destroy(); return; }
+      chunks.push(chunk);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
+}
 
 // GET /api/public/exchange/convert?from=&to=&amount=
 async function exchangeConvert(req, res, query) {
@@ -45,4 +60,62 @@ async function flights(req, res, query) {
   }
 }
 
-module.exports = { exchangeConvert, exchangeRate, flights };
+// POST /api/public/upload  原始二进制文件上传到七牛云
+async function upload(req, res) {
+  try {
+    // 检查 token 是否存在（cookie 或 Bearer），不强制校验签名
+    const cookieToken = (req.headers.cookie || '').match(/(?:^|;\s*)token=([^;]+)/);
+    const bearerToken = (req.headers.authorization || '').startsWith('Bearer ')
+      ? req.headers.authorization.slice(7).trim() : null;
+    if (!cookieToken && !bearerToken) {
+      return sendJSON(res, 401, { ok: false, error: '未登录' });
+    }
+
+    const contentType = req.headers['content-type'] || '';
+    const extMap = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' };
+    const ext = extMap[contentType] || '.jpg';
+
+    const buffer = await readBodyBuffer(req, 2 * 1024 * 1024);
+    if (!buffer.length) {
+      return sendJSON(res, 400, { ok: false, error: '文件为空' });
+    }
+
+    const key = `avatar/${Date.now()}${ext}`;
+    const result = await qiniu.uploadBuffer(key, buffer);
+    if (!result.ok) {
+      return sendJSON(res, 500, { ok: false, error: result.error });
+    }
+    return sendJSON(res, 200, { ok: true, url: result.url });
+  } catch (e) {
+    return sendJSON(res, 500, { ok: false, error: e.message });
+  }
+}
+
+// GET /api/public/airports/search?q=xxx
+async function searchAirports(req, res, query) {
+  try {
+    const q = (query.q || '').trim();
+    if (!q) {
+      return sendJSON(res, 200, { ok: true, data: [] });
+    }
+    const like = `%${q}%`;
+    const rows = db.prepare(`
+      SELECT a.iata_code, a.name, a.name_zh, a.municipality, a.iso_country,
+             a.type, a.latitude_deg, a.longitude_deg,
+             c.name AS country_name, c.name_zh AS country_name_zh, c.flag_code
+      FROM airports a
+      LEFT JOIN countries c ON a.iso_country = c.code
+      WHERE a.iata_code IS NOT NULL
+        AND a.iata_code != ''
+        AND a.type IN ('large_airport', 'medium_airport')
+        AND (a.name LIKE ? OR a.name_zh LIKE ? OR a.iata_code LIKE ? OR a.municipality LIKE ?)
+      ORDER BY a.type DESC, a.scheduled_service DESC
+      LIMIT 50
+    `).all(like, like, like, like);
+    return sendJSON(res, 200, { ok: true, data: rows });
+  } catch (e) {
+    return sendJSON(res, 500, { ok: false, error: e.message });
+  }
+}
+
+module.exports = { exchangeConvert, exchangeRate, flights, upload, searchAirports };

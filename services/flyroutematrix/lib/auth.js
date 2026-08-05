@@ -6,7 +6,7 @@
  */
 
 const { verifyToken } = require('../../../packages/contracts/jwt');
-const { getBearerToken, sendJSON } = require('./http');
+const { getBearerToken, getToken, sendJSON } = require('./http');
 
 const USER_CENTER_URL = process.env.USER_CENTER_URL || 'http://localhost:3001';
 
@@ -47,7 +47,7 @@ function verifyUser(token) {
 }
 
 /**
- * 要求认证中间件。验签成功返回 email，失败发送 401 并返回 null。
+ * 要求认证中间件。验签成功返回 payload { user_id, email }，失败发送 401 并返回 null。
  */
 function requireAuth(req, res) {
   const token = getToken(req);
@@ -56,7 +56,7 @@ function requireAuth(req, res) {
     sendJSON(res, 401, { ok: false, error: '未登录或令牌已过期' });
     return null;
   }
-  return payload.email;
+  return payload;
 }
 
 module.exports = { requireAuth, verifyUser, fetchPublicKey };

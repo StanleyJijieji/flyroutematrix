@@ -71,6 +71,8 @@ async function handle(req, res) {
     if (rest[0] === 'exchange' && rest[1] === 'convert' && req.method === 'GET') return publicApi.exchangeConvert(req, res, Object.fromEntries(url.searchParams));
     if (rest[0] === 'exchange' && rest[1] === 'rate' && req.method === 'GET') return publicApi.exchangeRate(req, res, Object.fromEntries(url.searchParams));
     if (rest[0] === 'flights' && req.method === 'GET') return publicApi.flights(req, res, Object.fromEntries(url.searchParams));
+    if (rest[0] === 'airports' && rest[1] === 'search' && req.method === 'GET') return publicApi.searchAirports(req, res, Object.fromEntries(url.searchParams));
+    if (rest[0] === 'upload' && req.method === 'POST') return publicApi.upload(req, res);
     return sendJSON(res, 404, { ok: false, error: '未找到' });
   }
 
@@ -158,10 +160,10 @@ async function handleResetPassword(req, res) {
 }
 
 const server = http.createServer(async (req, res) => {
-  if (req.method === 'OPTIONS') { res.writeHead(204, corsHeaders()); res.end(); return; }
+  if (req.method === 'OPTIONS') { res.writeHead(204, corsHeaders(req)); res.end(); return; }
   // 统一加 CORS
   const origWriteHead = res.writeHead.bind(res);
-  res.writeHead = (code, headers) => origWriteHead(code, { ...corsHeaders(), ...(headers || {}) });
+  res.writeHead = (code, headers) => origWriteHead(code, { ...corsHeaders(req), ...(headers || {}) });
   try { await handle(req, res); }
   catch (e) {
     console.error('服务器错误:', e);

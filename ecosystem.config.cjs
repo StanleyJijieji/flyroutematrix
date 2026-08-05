@@ -37,6 +37,7 @@ module.exports = {
       env: {
         PORT: 3002,
         HOST: '127.0.0.1',
+        ALLOWED_ORIGINS: 'https://fly.jijieji.com,https://admin.jijieji.com,http://localhost:5173',
       },
       instances: 1,
       autorestart: true,
@@ -56,6 +57,7 @@ module.exports = {
         PORT: 3000,
         HOST: '127.0.0.1',
         USER_CENTER_URL: 'http://127.0.0.1:3001',
+        BASE_DATA_URL: 'http://127.0.0.1:3002',
         BASE_DB_PATH: '../base-data/data/base.db',
       },
       instances: 1,

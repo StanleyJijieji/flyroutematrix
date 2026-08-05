@@ -190,4 +190,62 @@ async function logout(req, res) {
   return sendJSON(res, 200, { ok: true });
 }
 
-module.exports = { sendCode, register, login, reset, publicKey, me, logout };
+// GET /api/profile  → 返回当前用户资料
+async function getProfile(req, res) {
+  const token = getCookieToken(req) || getBearerToken(req);
+  if (!token) return sendJSON(res, 401, { ok: false, error: '未登录' });
+  let payload;
+  try { payload = verifyToken(token, pubKeyPem); }
+  catch { return sendJSON(res, 401, { ok: false, error: '未登录' }); }
+  const user = get('SELECT id, email, nickname, avatar_url, status, locale, timezone FROM users WHERE id=?', payload.user_id);
+  if (!user) return sendJSON(res, 401, { ok: false, error: '未登录' });
+  return sendJSON(res, 200, { ok: true, user });
+}
+
+// PUT /api/profile  → 更新当前用户资料（nickname/avatar_url/locale/timezone，部分更新）
+async function updateProfile(req, res) {
+  const token = getCookieToken(req) || getBearerToken(req);
+  if (!token) return sendJSON(res, 401, { ok: false, error: '未登录' });
+  let payload;
+  try { payload = verifyToken(token, pubKeyPem); }
+  catch { return sendJSON(res, 401, { ok: false, error: '未登录' }); }
+  const body = await readJSON(req);
+  const allowed = ['nickname', 'avatar_url', 'locale', 'timezone'];
+  const sets = [];
+  const vals = [];
+  for (const f of allowed) {
+    if (body[f] !== undefined) {
+      sets.push(`${f}=?`);
+      vals.push(body[f]);
+    }
+  }
+  if (sets.length) {
+    sets.push('updated_at=?');
+    vals.push(nowISO(), payload.user_id);
+    run(`UPDATE users SET ${sets.join(', ')} WHERE id=?`, ...vals);
+  }
+  const user = get('SELECT id, email, nickname, avatar_url, status, locale, timezone FROM users WHERE id=?', payload.user_id);
+  return sendJSON(res, 200, { ok: true, user });
+}
+
+// POST /api/auth/change-password  → 校验当前密码后修改密码
+async function changePassword(req, res) {
+  const token = getCookieToken(req) || getBearerToken(req);
+  if (!token) return sendJSON(res, 401, { ok: false, error: '未登录' });
+  let payload;
+  try { payload = verifyToken(token, pubKeyPem); }
+  catch { return sendJSON(res, 401, { ok: false, error: '未登录' }); }
+  const { currentPassword, newPassword } = await readJSON(req);
+  const user = get('SELECT * FROM users WHERE id=?', payload.user_id);
+  if (!user) return sendJSON(res, 401, { ok: false, error: '未登录' });
+  if (!verifyPassword(String(currentPassword || ''), user.password_hash)) {
+    return sendJSON(res, 400, { ok: false, error: '当前密码错误' });
+  }
+  if (String(newPassword || '').length < 6) {
+    return sendJSON(res, 400, { ok: false, error: '密码至少6位' });
+  }
+  run('UPDATE users SET password_hash=?, updated_at=? WHERE id=?', hashPassword(String(newPassword)), nowIso(), payload.user_id);
+  return sendJSON(res, 200, { ok: true });
+}
+
+module.exports = { sendCode, register, login, reset, publicKey, me, logout, getProfile, updateProfile, changePassword };

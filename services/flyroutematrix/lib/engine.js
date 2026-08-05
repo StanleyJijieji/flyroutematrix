@@ -122,8 +122,8 @@ function hasValidDates(fare) {
   return fare.segments.length > 0 && fare.segments.every(s => s.dep_time && s.arr_time);
 }
 
-function cheapestRT(origin, dest) {
-  const rows = all("SELECT * FROM fare_groups WHERE type='rt' AND origin=? AND destination=? ORDER BY price ASC", origin, dest);
+function cheapestRT(origin, dest, planFilter = '') {
+  const rows = all(`SELECT * FROM fare_groups WHERE type='rt' AND origin=? AND destination=? ${planFilter} ORDER BY price ASC`, origin, dest);
   // 优先选择有有效日期的票组
   for (const row of rows) {
     const fare = parseFare(row);
@@ -134,8 +134,8 @@ function cheapestRT(origin, dest) {
   return null;
 }
 
-function cheapestOW(origin, dest) {
-  const rows = all("SELECT * FROM fare_groups WHERE type='ow' AND origin=? AND destination=? ORDER BY price ASC", origin, dest);
+function cheapestOW(origin, dest, planFilter = '') {
+  const rows = all(`SELECT * FROM fare_groups WHERE type='ow' AND origin=? AND destination=? ${planFilter} ORDER BY price ASC`, origin, dest);
   for (const row of rows) {
     const fare = parseFare(row);
     if (hasValidDates(fare)) return fare;
@@ -146,13 +146,13 @@ function cheapestOW(origin, dest) {
 
 // 环线模式：查找某段航程的最便宜票段（先找 OW，再从 RT/OJ 中提取单程段）
 // excludeIds: 已使用的 RT/OJ 票组 ID 集合（避免同一票组被重复计价）
-function findSegment(origin, dest, excludeIds) {
+function findSegment(origin, dest, excludeIds, planFilter = '') {
   // 1. 先找 OW 票组
-  const ow = cheapestOW(origin, dest);
+  const ow = cheapestOW(origin, dest, planFilter);
   if (ow) return { id: ow.id, price: ow.price, segments: ow.segments, sourceType: 'ow' };
 
   // 2. 从 RT/OJ 票组中提取匹配段
-  const rtRows = all("SELECT * FROM fare_groups WHERE type IN ('rt','oj') ORDER BY price ASC");
+  const rtRows = all(`SELECT * FROM fare_groups WHERE type IN ('rt','oj') ${planFilter} ORDER BY price ASC`);
   // 优先有有效日期的
   for (const row of rtRows) {
     if (excludeIds && excludeIds.has(row.id)) continue;
@@ -198,6 +198,7 @@ function normalizeAndWeight(candidates, weights) {
 // ---- 主求解 ----
 function solve(params) {
   const { origin, destination, transit_cities = [], lodging_tier = '3star_downtown', daily_tier = 'budget', weights = { cost: 0.5, comfort: 0.3, desire: 0.2 } } = params;
+  const planFilter = params.plan_id ? `AND plan_id=${Number(params.plan_id)}` : '';
   const originCode = origin.toUpperCase();
   const destCode = destination.toUpperCase();
   const isLoop = originCode === destCode; // 环线模式：出发=终点
@@ -207,7 +208,7 @@ function solve(params) {
 
   if (!isLoop) {
     // 往返模式：找锚点往返票组
-    anchor = cheapestRT(originCode, destCode);
+    anchor = cheapestRT(originCode, destCode, planFilter);
     if (!anchor) return { error: `找不到 ${originCode}↔${destCode} 的往返票组`, candidates: [] };
     tripDays = daysBetween(anchor.segments[0].dep_time, anchor.segments[anchor.segments.length - 1].dep_time);
     if (isNaN(tripDays)) {
@@ -238,7 +239,7 @@ function solve(params) {
         const itinerary = [originCode, ...permCodes, originCode];
         const usedFareIds = new Set();
         for (let i = 0; i < itinerary.length - 1; i++) {
-          const seg = findSegment(itinerary[i], itinerary[i + 1], usedFareIds);
+          const seg = findSegment(itinerary[i], itinerary[i + 1], usedFareIds, planFilter);
           if (!seg) { valid = false; break; }
           legs.push(seg);
           // RT/OJ 票组只计一次价
@@ -261,7 +262,7 @@ function solve(params) {
         const itinerary = [destCode, ...permCodes, destCode];
         if (permCodes.length > 0) {
           for (let i = 0; i < itinerary.length - 1; i++) {
-            const fare = cheapestOW(itinerary[i], itinerary[i + 1]);
+            const fare = cheapestOW(itinerary[i], itinerary[i + 1], planFilter);
             if (!fare) { valid = false; break; }
             legs.push(fare);
           }

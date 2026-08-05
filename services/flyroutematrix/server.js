@@ -13,6 +13,7 @@ const domain = require('./lib/domain');
 const { solve } = require('./lib/engine');
 const { aiPick } = require('./lib/ai');
 const { run, nowISO } = require('./lib/db');
+const plans = require('./lib/plans');
 
 const ROOT = __dirname;
 const PORT = process.env.PORT || 3000;
@@ -53,8 +54,9 @@ function handleMe(req, res) {
 
 // ---- 求解 + AI 终选（需认证）----
 async function handleSolve(req, res) {
-  const userEmail = auth.requireAuth(req, res);
-  if (!userEmail) return;
+  const payload = auth.requireAuth(req, res);
+  if (!payload) return;
+  const userEmail = payload.email;
   const params = await readJSON(req);
   console.log('求解参数:', JSON.stringify(params));
   const result = solve(params);
@@ -68,8 +70,8 @@ async function handleSolve(req, res) {
 }
 
 async function handleAiPick(req, res) {
-  const userEmail = auth.requireAuth(req, res);
-  if (!userEmail) return;
+  const payload = auth.requireAuth(req, res);
+  if (!payload) return;
   const { candidates, tripParams } = await readJSON(req);
   if (!Array.isArray(candidates) || !candidates.length) {
     return sendJSON(res, 400, { ok: false, error: '需要 candidates 数组' });
@@ -84,6 +86,38 @@ function matchRoute(method, pathname) {
   if (method === 'GET' && pathname === '/api/auth/me') return { handler: handleMe, params: {} };
   if (method === 'POST' && pathname === '/api/solve') return { handler: handleSolve, params: {} };
   if (method === 'POST' && pathname === '/api/ai-pick') return { handler: handleAiPick, params: {} };
+
+  // Plans
+  if (method === 'GET' && pathname === '/api/plans') return { handler: plans.list, params: {} };
+  if (method === 'POST' && pathname === '/api/plans') return { handler: plans.create, params: {} };
+  if (method === 'POST' && pathname.startsWith('/api/plans/') && pathname.endsWith('/search')) {
+    const id = pathname.split('/')[3];
+    return { handler: plans.search, params: { id } };
+  }
+  if (method === 'POST' && pathname.startsWith('/api/plans/') && pathname.endsWith('/analyze')) {
+    const id = pathname.split('/')[3];
+    return { handler: plans.analyze, params: { id } };
+  }
+  if (method === 'POST' && pathname.match(/^\/api\/plans\/\d+\/fares$/)) {
+    const id = pathname.split('/')[3];
+    return { handler: plans.createFare, params: { id } };
+  }
+  if (method === 'DELETE' && pathname.match(/^\/api\/plans\/\d+\/fares\/\d+$/)) {
+    const parts = pathname.split('/');
+    return { handler: plans.deleteFare, params: { id: parts[3], fareId: parts[5] } };
+  }
+  if (method === 'GET' && pathname.startsWith('/api/plans/') && pathname !== '/api/plans') {
+    const id = pathname.split('/')[3];
+    return { handler: plans.getOne, params: { id } };
+  }
+  if (method === 'PUT' && pathname.startsWith('/api/plans/')) {
+    const id = pathname.split('/')[3];
+    return { handler: plans.update, params: { id } };
+  }
+  if (method === 'DELETE' && pathname.startsWith('/api/plans/')) {
+    const id = pathname.split('/')[3];
+    return { handler: plans.remove, params: { id } };
+  }
 
   for (const [m, pattern, handler] of routes) {
     if (m !== method) continue;
@@ -153,7 +187,7 @@ async function handle(req, res) {
       const id = pathname.split('/').pop();
       return domain.deleteCostRef(req, res, id);
     }
-    return matched.handler(req, res);
+    return matched.handler(req, res, matched.params);
   }
 
   if (req.method === 'GET' || req.method === 'HEAD') return serveStatic(req, res, pathname);

@@ -18,6 +18,9 @@ const routes = [
   ['POST', '/api/auth/logout',      auth.logout],
   ['GET',  '/api/auth/public-key',  auth.publicKey],
   ['GET',  '/api/auth/me',          auth.me],
+  ['POST', '/api/auth/change-password', auth.changePassword],
+  ['GET',  '/api/profile',              auth.getProfile],
+  ['PUT',  '/api/profile',              auth.updateProfile],
 ];
 
 async function handle(req, res) {

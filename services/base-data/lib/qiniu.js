@@ -65,6 +65,41 @@ function uploadFile(key, filePath) {
   });
 }
 
+// 上传 Buffer 到七牛云（无需写临时文件）
+function uploadBuffer(key, buffer) {
+  return new Promise((resolve, reject) => {
+    const config = loadConfig();
+    if (!config) return reject(new Error('qiniu.config.json 未找到'));
+
+    const mac = new qiniu.auth.digest.Mac(config.accessKey, config.secretKey);
+    const scope = `${config.bucket}:${key}`;
+    const putPolicy = new qiniu.rs.PutPolicy({ scope });
+    const token = putPolicy.uploadToken(mac);
+
+    const uploadConfig = new qiniu.conf.Config();
+    const zoneMap = {
+      z0: qiniu.zone.Zone_z0,
+      z1: qiniu.zone.Zone_z1,
+      z2: qiniu.zone.Zone_z2,
+      na0: qiniu.zone.Zone_na0,
+      as0: qiniu.zone.Zone_as0,
+    };
+    uploadConfig.zone = zoneMap[config.region] || qiniu.zone.Zone_z2;
+
+    const uploader = new qiniu.form_up.FormUploader(uploadConfig);
+    const putExtra = new qiniu.form_up.PutExtra();
+
+    uploader.put(token, key, buffer, putExtra, (err, body, info) => {
+      if (err) { resolve({ ok: false, error: err.message }); return; }
+      if (info.statusCode === 200) {
+        resolve({ ok: true, key: body.key, url: `${config.domain}/${body.key}`, hash: body.hash });
+      } else {
+        resolve({ ok: false, error: body.error || `HTTP ${info.statusCode}` });
+      }
+    });
+  });
+}
+
 // 生成文件访问 URL
 function getFileUrl(key) {
   const config = loadConfig();
@@ -77,4 +112,4 @@ function isConfigured() {
   return loadConfig() !== null;
 }
 
-module.exports = { loadConfig, generateToken, uploadFile, getFileUrl, isConfigured };
+module.exports = { loadConfig, generateToken, uploadFile, uploadBuffer, getFileUrl, isConfigured };

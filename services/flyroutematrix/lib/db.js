@@ -57,7 +57,25 @@ db.exec(`
     result_json TEXT,
     created_at TEXT NOT NULL
   );
+
+  -- 行程规划
+  CREATE TABLE IF NOT EXISTS plans (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    origin_city TEXT NOT NULL,
+    return_city TEXT NOT NULL,
+    depart_date TEXT NOT NULL,
+    return_date TEXT NOT NULL,
+    stopovers_json TEXT,
+    status TEXT DEFAULT 'draft',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_plans_user ON plans(user_id);
 `);
+
+try { db.exec('ALTER TABLE fare_groups ADD COLUMN plan_id INTEGER'); } catch (_) { /* column exists */ }
 
 // 基础数据库（只读）
 let baseDb = null;

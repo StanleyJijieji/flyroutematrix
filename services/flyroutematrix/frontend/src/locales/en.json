@@ -1,0 +1,84 @@
+{
+  "app": { "title": "FlyRouteMatrix" },
+  "auth": {
+    "login": "Login",
+    "register": "Register",
+    "email": "Email",
+    "password": "Password",
+    "code": "Code",
+    "sendCode": "Send Code",
+    "loginBtn": "Login",
+    "registerBtn": "Register",
+    "logout": "Logout",
+    "haveAccount": "Have an account? Login",
+    "noAccount": "No account? Register",
+    "forgotPassword": "Forgot password"
+  },
+  "profile": {
+    "nickname": "Nickname",
+    "avatar": "Avatar",
+    "language": "Language",
+    "region": "Region",
+    "changePassword": "Change Password",
+    "currentPassword": "Current Password",
+    "newPassword": "New Password",
+    "save": "Save",
+    "settings": "Settings"
+  },
+  "plan": {
+    "title": "Route Optimization",
+    "create": "New Plan",
+    "name": "Plan Name",
+    "origin": "Departure City",
+    "return": "Return City",
+    "departDate": "Departure Date",
+    "returnDate": "Return Date",
+    "stopovers": "Stopover Cities",
+    "priority": "Priority",
+    "addStopover": "Add Stopover",
+    "search": "Search Flights",
+    "analyze": "Analyze",
+    "status": {
+      "draft": "Draft",
+      "configured": "Configured",
+      "searching": "Searching",
+      "results": "Results Ready",
+      "analyzed": "Analyzed"
+    },
+    "empty": "No plans yet. Click \"New Plan\" to start",
+    "noFlights": "No flight data. Search flights first",
+    "enterPrice": "Enter Price",
+    "price": "Price",
+    "currency": "Currency",
+    "saveFare": "Save Fare",
+    "closureHint": "Enter outbound and return fares to enable analysis",
+    "results": "Analysis Results",
+    "cost": "Cost",
+    "comfort": "Comfort",
+    "desire": "Desire",
+    "totalScore": "Total",
+    "days": "days"
+  },
+  "search": {
+    "steps": {
+      "analyze": "Analyzing itinerary",
+      "airports": "Searching airports",
+      "flights": "Searching flights"
+    }
+  },
+  "tabs": {
+    "plans": "Route Optimization",
+    "fares": "Fare Management",
+    "costRefs": "Price Database"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "delete": "Delete",
+    "edit": "Edit",
+    "back": "Back",
+    "loading": "Loading…",
+    "save": "Save",
+    "comingSoon": "Coming Soon"
+  }
+}
