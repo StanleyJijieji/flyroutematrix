@@ -187,9 +187,12 @@ export default function Layout() {
     <div className="flex h-screen overflow-hidden">
       {/* 侧边栏 — 桌面 */}
       <aside className="hidden w-60 shrink-0 flex-col border-r bg-card md:flex">
-        <div className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
-          <IconLayoutDashboard className="h-5 w-5 shrink-0" />
-          <span className="font-semibold">集解综合管理后台</span>
+        <div className="flex h-14 shrink-0 flex-col justify-center gap-0.5 border-b px-4">
+          <div className="flex items-center gap-2">
+            <IconLayoutDashboard className="h-5 w-5 shrink-0" />
+            <span className="font-semibold">综合管理后台</span>
+          </div>
+          <span className="ml-7 text-[10px] text-muted-foreground">v1.0.1</span>
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto p-2">
           {navItems}
@@ -205,8 +208,9 @@ export default function Layout() {
             <div className="flex h-14 shrink-0 items-center justify-between border-b px-4">
               <div className="flex items-center gap-2">
                 <IconLayoutDashboard className="h-5 w-5 shrink-0" />
-                <span className="font-semibold">集解综合管理后台</span>
+                <span className="font-semibold">综合管理后台</span>
               </div>
+              <span className="text-[10px] text-muted-foreground">v1.0.1</span>
               <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(false)}>
                 <IconX className="h-5 w-5" />
               </Button>
@@ -225,7 +229,10 @@ export default function Layout() {
           <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(true)}>
             <IconMenu2 className="h-5 w-5" />
           </Button>
-          <span className="font-semibold">集解综合管理后台</span>
+          <div className="flex flex-col">
+            <span className="font-semibold leading-tight">综合管理后台</span>
+            <span className="text-[10px] text-muted-foreground">v1.0.1</span>
+          </div>
         </header>
         {/* 航班数据更新提醒（每年2月、9月） */}
         <UpdateReminder />
