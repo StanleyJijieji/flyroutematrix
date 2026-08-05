@@ -99,6 +99,7 @@ async function searchAirports(req, res, query) {
       return sendJSON(res, 200, { ok: true, data: [] });
     }
     const like = `%${q}%`;
+    const upper = q.toUpperCase();
     const rows = db.prepare(`
       SELECT a.iata_code, a.name, a.name_zh, a.municipality, a.iso_country,
              a.type, a.latitude_deg, a.longitude_deg,
@@ -108,10 +109,15 @@ async function searchAirports(req, res, query) {
       WHERE a.iata_code IS NOT NULL
         AND a.iata_code != ''
         AND a.type IN ('large_airport', 'medium_airport')
-        AND (a.name LIKE ? OR a.name_zh LIKE ? OR a.iata_code LIKE ? OR a.municipality LIKE ?)
-      ORDER BY a.type DESC, a.scheduled_service DESC
+        AND (a.iata_code = ? OR a.name_zh LIKE ? OR a.name LIKE ? OR a.municipality LIKE ?)
+      ORDER BY CASE
+        WHEN a.iata_code = ? THEN 0
+        WHEN a.name_zh LIKE ? THEN 1
+        WHEN a.name LIKE ? THEN 2
+        ELSE 3
+      END, a.type DESC, a.scheduled_service DESC
       LIMIT 50
-    `).all(like, like, like, like);
+    `).all(upper, like, like, like, upper, like, like);
     return sendJSON(res, 200, { ok: true, data: rows });
   } catch (e) {
     return sendJSON(res, 500, { ok: false, error: e.message });

@@ -16,9 +16,10 @@ async function listCities(req, res) {
              FROM cities c JOIN countries co ON c.country_code = co.code`;
   const conditions = [], params = [];
   if (country) { conditions.push('c.country_code=?'); params.push(country.toUpperCase()); }
-  if (q) { conditions.push('(c.name LIKE ? OR c.code LIKE ?)'); params.push(`%${q}%`, `%${q}%`); }
+  if (q) { conditions.push('(c.code = ? OR c.name LIKE ? OR c.code LIKE ?)'); params.push(q.toUpperCase(), `%${q}%`, `%${q.toUpperCase()}%`); }
   if (conditions.length) sql += ' WHERE ' + conditions.join(' AND ');
-  sql += ' ORDER BY c.name LIMIT 100';
+  sql += ` ORDER BY CASE WHEN c.code = ? THEN 0 WHEN c.name LIKE ? THEN 1 ELSE 2 END, c.name LIMIT 100`;
+  params.push(q ? q.toUpperCase() : '', q ? `%${q}%` : '%');
   return sendJSON(res, 200, { ok: true, data: baseAll(sql, ...params) });
 }
 

@@ -107,32 +107,32 @@ async function search(req, res, params) {
   }
 
   // Resolve each city to its airports (IATA large/medium only)
+  // 策略: 1) city_code 本身就是 IATA 码  2) 城市中文名 → airports.name_zh LIKE  3) keywords LIKE
   const cityAirports = {};
   for (const cityCode of [...new Set(cities)]) {
-    const airports = baseAll(
-      `SELECT iata_code FROM airports WHERE iata_code IS NOT NULL AND iata_code != ''
-       AND type IN ('large_airport','medium_airport') AND scheduled_service = 1
-       AND municipality IN (SELECT name FROM cities WHERE code=?)
-       ORDER BY type DESC`,
+    // 策略1: city_code 直接是机场 IATA 码
+    let airports = baseAll(
+      `SELECT iata_code FROM airports WHERE iata_code=? AND iata_code != '' AND type IN ('large_airport','medium_airport')`,
       cityCode
     );
-    // Fallback: try matching by city name
+    // 策略2: 城市中文名 → name_zh 模糊匹配
     if (airports.length === 0) {
       const cityRow = baseGet('SELECT name FROM cities WHERE code=?', cityCode);
       if (cityRow) {
-        const byName = baseAll(
-          `SELECT iata_code FROM airports WHERE iata_code IS NOT NULL AND iata_code != ''
-           AND type IN ('large_airport','medium_airport') AND municipality=?
-           ORDER BY type DESC`,
-          cityRow.name
+        airports = baseAll(
+          `SELECT iata_code FROM airports WHERE name_zh LIKE ? AND iata_code != '' AND type IN ('large_airport','medium_airport') ORDER BY type DESC`,
+          `%${cityRow.name}%`
         );
-        cityAirports[cityCode] = byName.map(a => a.iata_code);
-      } else {
-        cityAirports[cityCode] = [];
       }
-    } else {
-      cityAirports[cityCode] = airports.map(a => a.iata_code);
     }
+    // 策略3: keywords 字段包含城市码
+    if (airports.length === 0) {
+      airports = baseAll(
+        `SELECT iata_code FROM airports WHERE keywords LIKE ? AND iata_code != '' AND type IN ('large_airport','medium_airport') ORDER BY type DESC`,
+        `%${cityCode}%`
+      );
+    }
+    cityAirports[cityCode] = airports.map(a => a.iata_code);
   }
 
   // Step 2: Search flights for each airport pair
@@ -145,7 +145,8 @@ async function search(req, res, params) {
     for (const fromCode of fromAirports) {
       for (const toCode of toAirports) {
         try {
-          const url = `${BASE_DATA_URL}/api/public/flights?from=${fromCode}&to=${toCode}&date=${plan.depart_date}`;
+          const date = pair.direction === 'return' ? plan.return_date : plan.depart_date;
+          const url = `${BASE_DATA_URL}/api/public/flights?from=${fromCode}&to=${toCode}&date=${date}`;
           const resp = await fetch(url);
           const data = await resp.json();
           if (data.ok && data.data) {
