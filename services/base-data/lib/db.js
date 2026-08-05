@@ -57,6 +57,16 @@ try {
   }
 } catch (_) { /* 表不存在，正常 */ }
 
+// Migration: currencies 旧表（name_en/has_exchange_rate）→ 新 schema（name_zh/symbol/countries/has_rate）
+// 必须在 schemaSql 之前执行，否则 CREATE TABLE IF NOT EXISTS 不会重建
+try {
+  const tableDef = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='currencies'").get();
+  if (tableDef && tableDef.sql.includes('has_exchange_rate')) {
+    db.exec('DROP TABLE IF EXISTS currencies');
+    console.log('✅ currencies 旧表已删除（旧 schema），将由新 schema 重建（需重新 seed 数据）');
+  }
+} catch (_) { /* currencies 表不存在，正常 */ }
+
 db.exec(schemaSql);
 
 // Migration: 为已有数据库添加 countries 新列（新库由 schema 直接建好）
@@ -67,6 +77,25 @@ const migrations = [
   'ALTER TABLE countries ADD COLUMN is_sovereign INTEGER DEFAULT 1',
   'ALTER TABLE planes ADD COLUMN name_zh TEXT',
   'ALTER TABLE planes ADD COLUMN manufacturer_zh TEXT',
+  'ALTER TABLE regions ADD COLUMN name_zh TEXT',
+  'ALTER TABLE countries ADD COLUMN phonecode TEXT',
+  'ALTER TABLE countries ADD COLUMN capital TEXT',
+  'ALTER TABLE countries ADD COLUMN currency TEXT',
+  'ALTER TABLE countries ADD COLUMN currency_name TEXT',
+  'ALTER TABLE countries ADD COLUMN currency_symbol TEXT',
+  'ALTER TABLE countries ADD COLUMN tld TEXT',
+  'ALTER TABLE countries ADD COLUMN native_name TEXT',
+  'ALTER TABLE countries ADD COLUMN population INTEGER',
+  'ALTER TABLE countries ADD COLUMN gdp REAL',
+  'ALTER TABLE countries ADD COLUMN region TEXT',
+  'ALTER TABLE countries ADD COLUMN region_id INTEGER',
+  'ALTER TABLE countries ADD COLUMN subregion TEXT',
+  'ALTER TABLE countries ADD COLUMN subregion_id INTEGER',
+  'ALTER TABLE countries ADD COLUMN nationality TEXT',
+  'ALTER TABLE countries ADD COLUMN area_sq_km INTEGER',
+  'ALTER TABLE countries ADD COLUMN latitude REAL',
+  'ALTER TABLE countries ADD COLUMN longitude REAL',
+  'ALTER TABLE countries ADD COLUMN wiki_data_id TEXT',
 ];
 for (const sql of migrations) {
   try { db.exec(sql); } catch (_) { /* 列已存在 */ }

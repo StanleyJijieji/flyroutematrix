@@ -16,17 +16,74 @@ CREATE TABLE IF NOT EXISTS countries (
   iso3166_2 TEXT,                 -- ISO 3166-2 引用: ISO 3166-2:CN
   is_sovereign INTEGER DEFAULT 1, -- 是否独立主权 (1=是, 0=否)
   flag_code TEXT,                 -- 国旗代码，默认同 code；可指定如 TW→TW 用联合国旗
-  visible INTEGER DEFAULT 1       -- 是否可见 (1=可见, 0=隐藏)
+  visible INTEGER DEFAULT 1,      -- 是否可见 (1=可见, 0=隐藏)
+  phonecode TEXT,                 -- 国际电话代码
+  capital TEXT,                   -- 首都
+  currency TEXT,                  -- 货币代码
+  currency_name TEXT,             -- 货币名称
+  currency_symbol TEXT,           -- 货币符号
+  tld TEXT,                       -- 顶级域名
+  native_name TEXT,               -- 本地名称
+  population INTEGER,             -- 人口
+  gdp REAL,                       -- GDP（美元）
+  region TEXT,                    -- 大区名称（如 Asia）
+  region_id INTEGER,              -- 大区 ID → world_regions
+  subregion TEXT,                 -- 二级区域名称（如 Southern Asia）
+  subregion_id INTEGER,           -- 二级区域 ID → world_subregions
+  nationality TEXT,               -- 国籍
+  area_sq_km INTEGER,             -- 面积（平方公里）
+  latitude REAL,                  -- 纬度
+  longitude REAL,                 -- 经度
+  wiki_data_id TEXT               -- WikiData ID
 );
 
 CREATE TABLE IF NOT EXISTS regions (
   code TEXT PRIMARY KEY,          -- ISO 3166-2: CN-BJ, US-CA, JP-13
   country_code TEXT NOT NULL,
   name TEXT NOT NULL,
+  name_zh TEXT,                   -- 中文名
   type TEXT,                      -- province / state / municipality / sar / prefecture ...
   FOREIGN KEY (country_code) REFERENCES countries(code)
 );
 CREATE INDEX IF NOT EXISTS idx_regions_country ON regions(country_code);
+
+-- 世界大区（洲）
+CREATE TABLE IF NOT EXISTS world_regions (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  name_zh TEXT,
+  wiki_data_id TEXT
+);
+
+-- 世界二级区域（次洲级）
+CREATE TABLE IF NOT EXISTS world_subregions (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  name_zh TEXT,
+  region_id INTEGER,
+  wiki_data_id TEXT,
+  FOREIGN KEY (region_id) REFERENCES world_regions(id)
+);
+
+-- 语言（ISO 639-1）
+CREATE TABLE IF NOT EXISTS languages (
+  code TEXT PRIMARY KEY,          -- ISO 639-1 代码: zh, en, ja
+  name TEXT NOT NULL,             -- 英文名称
+  name_zh TEXT,                   -- 中文名称
+  native_name TEXT,               -- 本地名称
+  speakers INTEGER DEFAULT 0,     -- 使用人口（近似值，含母语+第二语言）
+  weight INTEGER DEFAULT 0        -- 权重排序（按使用人口降序）
+);
+
+-- 时区
+CREATE TABLE IF NOT EXISTS timezones (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  utc_offset TEXT NOT NULL,        -- UTC 偏移: UTC+8, UTC-5, UTC+9:30
+  tz_name TEXT NOT NULL,           -- IANA 时区名: Asia/Shanghai
+  country TEXT,                    -- 国家名
+  major_cities TEXT,               -- 主要城市
+  name_zh TEXT                     -- 中文备注
+);
 
 CREATE TABLE IF NOT EXISTS cities (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -210,3 +267,28 @@ CREATE TABLE IF NOT EXISTS logos (
   UNIQUE(entity_type, entity_code, logo_type)
 );
 CREATE INDEX IF NOT EXISTS idx_logos_entity ON logos(entity_type, entity_code);
+
+-- ---- 货币 ----
+-- 货币（ISO 4217）
+CREATE TABLE IF NOT EXISTS currencies (
+  code TEXT PRIMARY KEY,          -- ISO 4217 字母代码: USD, CNY, EUR
+  numeric_code TEXT,              -- ISO 4217 数字代码: 840, 156, 978
+  name TEXT NOT NULL,             -- 货币名称（英文）
+  name_zh TEXT,                   -- 货币名称（中文）
+  symbol TEXT,                    -- 货币符号
+  minor_unit INTEGER,             -- 辅助单位小数位
+  country_codes TEXT,             -- 使用该货币的国家代码（逗号分隔 α2）
+  countries TEXT,                 -- 使用该货币的国家名称
+  has_rate INTEGER DEFAULT 0      -- 是否有汇率数据（Frankfurter API 支持）
+);
+
+-- 参考汇率（欧洲央行数据，via frankfurter.dev）
+CREATE TABLE IF NOT EXISTS exchange_rates (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  base TEXT NOT NULL,             -- 基准货币: USD
+  target TEXT NOT NULL,           -- 目标货币: CNY
+  rate REAL NOT NULL,             -- 汇率
+  date TEXT NOT NULL,             -- 汇率日期 (YYYY-MM-DD)
+  updated_at TEXT NOT NULL,       -- 更新时间
+  UNIQUE(base, target, date)
+);

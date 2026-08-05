@@ -35,6 +35,15 @@ db.exec(`
 // Migration: 添加 last_login_at 列（已有库兼容）
 try { db.exec('ALTER TABLE users ADD COLUMN last_login_at TEXT'); } catch (_) { /* 列已存在 */ }
 
+// Migration: 用户资料扩展字段
+try { db.exec('ALTER TABLE users ADD COLUMN phone TEXT'); } catch (_) { /* 列已存在 */ }
+try { db.exec('ALTER TABLE users ADD COLUMN status INTEGER DEFAULT 1'); } catch (_) { /* 列已存在 */ }
+try { db.exec('ALTER TABLE users ADD COLUMN avatar_url TEXT'); } catch (_) { /* 列已存在 */ }
+try { db.exec('ALTER TABLE users ADD COLUMN nickname TEXT'); } catch (_) { /* 列已存在 */ }
+try { db.exec('ALTER TABLE users ADD COLUMN timezone TEXT'); } catch (_) { /* 列已存在 */ }
+try { db.exec('ALTER TABLE users ADD COLUMN locale TEXT'); } catch (_) { /* 列已存在 */ }
+try { db.exec('ALTER TABLE users ADD COLUMN updated_at TEXT'); } catch (_) { /* 列已存在 */ }
+
 function nowISO() { return new Date().toISOString(); }
 function all(sql, ...p) { return db.prepare(sql).all(...p); }
 function get(sql, ...p) { return db.prepare(sql).get(...p); }

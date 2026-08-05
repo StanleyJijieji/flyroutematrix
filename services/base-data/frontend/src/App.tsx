@@ -14,6 +14,7 @@ import FlightSchedulesPage from './pages/FlightSchedulesPage'
 import SparrowDashboard from './pages/SparrowDashboard'
 import RouteMatrixHistory from './pages/RouteMatrixHistory'
 import UserManagement from './pages/UserManagement'
+import CurrenciesPage from './pages/CurrenciesPage'
 import ApiDocs from './pages/ApiDocs'
 
 function Protected({ children }: { children: React.ReactNode }) {
@@ -32,8 +33,10 @@ export default function App() {
           <Route path="flyroutematrix" element={<RouteMatrixHistory />} />
           {/* 基础数据库 — 通用数据 */}
           <Route path="data/countries" element={<CountriesPage />} />
-          <Route path="data/regions" element={<ResourceTable resource="regions" />} />
           <Route path="data/china-cities" element={<ResourceTable resource="cities" fixedFilter={{ country_code: 'CN' }} />} />
+          <Route path="data/languages" element={<ResourceTable resource="languages" />} />
+          <Route path="data/timezones" element={<ResourceTable resource="timezones" />} />
+          <Route path="data/currencies" element={<CurrenciesPage />} />
           {/* 基础数据库 — 航空数据 */}
           <Route path="data/airports" element={<AirportsPage />} />
           <Route path="data/airlines" element={<AirlinesPage />} />

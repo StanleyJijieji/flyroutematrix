@@ -18,5 +18,7 @@ qiniu.config.json
 *.tsbuildinfo
 # 系统日志
 logs/
+# 原始数据文件
+services/base-data/data/rawdata/
 # 系统
 .DS_Store

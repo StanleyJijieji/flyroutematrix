@@ -21,11 +21,11 @@ function listUsers({ page = 1, limit = 50, search = '' } = {}) {
   let where = '';
   const params = [];
   if (search) {
-    where = ' WHERE email LIKE ?';
-    params.push(`%${search}%`);
+    where = ' WHERE email LIKE ? OR nickname LIKE ? OR phone LIKE ?';
+    params.push(`%${search}%`, `%${search}%`, `%${search}%`);
   }
   const total = db.prepare(`SELECT COUNT(*) c FROM users${where}`).get(...params).c;
-  const rows = db.prepare(`SELECT id, email, created_at, last_login_at FROM users${where} ORDER BY created_at DESC LIMIT ? OFFSET ?`).all(...params, limit, offset);
+  const rows = db.prepare(`SELECT id, email, created_at, last_login_at, phone, status, avatar_url, nickname, timezone, locale, updated_at FROM users${where} ORDER BY created_at DESC LIMIT ? OFFSET ?`).all(...params, limit, offset);
   return { rows, total };
 }
 
@@ -36,4 +36,23 @@ function resetPassword(userId, newPassword) {
   return result.changes > 0;
 }
 
-module.exports = { listUsers, resetPassword };
+function updateUser(userId, fields) {
+  const db = getDb();
+  const allowed = ['nickname', 'phone', 'status', 'avatar_url', 'timezone', 'locale'];
+  const sets = [];
+  const params = [];
+  for (const k of allowed) {
+    if (k in fields) {
+      sets.push(`${k} = ?`);
+      params.push(fields[k]);
+    }
+  }
+  if (sets.length === 0) return false;
+  sets.push(`updated_at = ?`);
+  params.push(new Date().toISOString());
+  params.push(userId);
+  const result = db.prepare(`UPDATE users SET ${sets.join(', ')} WHERE id = ?`).run(...params);
+  return result.changes > 0;
+}
+
+module.exports = { listUsers, resetPassword, updateUser };

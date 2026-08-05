@@ -27,6 +27,22 @@ async function handle(req, res) {
   // 非/API：托管 admin 前端静态文件（C2 产物）；SPA fallback 到 index.html
   if (segs[0] !== 'api') {
     if (req.method === 'GET') {
+      // 七牛 logo 图片反代（解决 HTTPS 混合内容问题）
+      if (segs[0] === 'logos') {
+        const qiniuUrl = `http://pics.jijieji.com${pathname}`;
+        const proxyReq = http.request(qiniuUrl, { method: 'GET' }, proxyRes => {
+          res.writeHead(proxyRes.statusCode || 200, {
+            'Content-Type': proxyRes.headers['content-type'] || 'image/png',
+            'Cache-Control': 'public, max-age=86400',
+          });
+          proxyRes.pipe(res);
+        });
+        proxyReq.on('error', () => {
+          res.writeHead(502, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: '图片代理失败' }));
+        });
+        return proxyReq.end();
+      }
       // 尝试精确匹配静态文件（防止路径穿越）
       const safe = path.normalize(pathname).replace(/^(\.\.[/\\])+/, '');
       const filePath = path.join(FRONTEND_DIST, safe);
@@ -71,6 +87,14 @@ async function handle(req, res) {
   }
   if (rest.length === 2 && rest[0] === 'users' && rest[1] === 'reset-password' && req.method === 'POST') {
     return adminAuth.requireAdmin(handleResetPassword)(req, res);
+  }
+  // 更新用户信息
+  if (rest.length === 2 && rest[0] === 'users' && req.method === 'PUT') {
+    const body = await readJSON(req);
+    const ok = userDb.updateUser(Number(rest[1]), body);
+    res.writeHead(ok ? 200 : 404, { 'content-type': 'application/json' });
+    res.end(JSON.stringify(ok ? { ok: true } : { ok: false, error: '用户不存在' }));
+    return;
   }
 
   const resource = rest[0];

@@ -216,7 +216,7 @@ export default function FlightSchedulesPage() {
     return rows.filter(r => {
       if (!r.dep_time) return false
       const h = parseInt(r.dep_time.slice(0, 2))
-      return h >= slot.start && h < slot.end
+      return h >= (slot.start ?? 0) && h < (slot.end ?? 24)
     })
   }, [rows, fTimeSlot])
 

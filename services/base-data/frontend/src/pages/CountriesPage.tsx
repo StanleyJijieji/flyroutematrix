@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { toast } from 'sonner'
 import {
   IconPencil, IconSearch, IconChevronLeft, IconChevronRight,
-  IconLoader2, IconEye, IconEyeOff,
+  IconLoader2, IconEye, IconEyeOff, IconX,
 } from '@tabler/icons-react'
 import { api, ApiError } from '@/lib/api'
 import { Button } from '@/components/ui/button'
@@ -11,12 +11,14 @@ import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
+import ResourceTable from './ResourceTable'
 import { cn } from '@/lib/utils'
 
 const RESOURCE = 'countries'
 
-/** 展示顺序：中文名在前，可见性最后 */
-const DISPLAY_COLS = ['name_zh', 'name', 'code', 'alpha_3', 'numeric_code', 'iso3166_2', 'is_sovereign'] as const
+/** 展示列：中文名在前，详细信息在后 */
+const DISPLAY_COLS = ['name_zh', 'name', 'code', 'alpha_3', 'capital', 'region', 'subregion', 'currency', 'phonecode', 'population', 'gdp'] as const
 
 const COL_LABELS: Record<string, string> = {
   name_zh: '中文名',
@@ -24,8 +26,15 @@ const COL_LABELS: Record<string, string> = {
   code: 'α2',
   alpha_3: 'α3',
   numeric_code: '数字代码',
-  iso3166_2: 'ISO 3166-2',
+  capital: '首都',
+  region: '大区',
+  subregion: '二级区域',
+  currency: '货币',
+  phonecode: '电话代码',
+  population: '人口',
+  gdp: 'GDP(亿$)',
   is_sovereign: '主权',
+  iso3166_2: 'ISO 3166-2',
 }
 
 /** 可编辑字段 */
@@ -48,7 +57,8 @@ function Flag({ flagCode, mode }: { flagCode: string; mode: FlagMode }) {
   return <span className={cn('fi', `fi-${lc}`)} title={flagCode} />
 }
 
-export default function CountriesPage() {
+/** 国家与地区 tab 内容 */
+function CountriesTab() {
   const [rows, setRows] = useState<any[]>([])
   const [total, setTotal] = useState(0)
   const [page, setPage] = useState(1)
@@ -59,9 +69,30 @@ export default function CountriesPage() {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<any>(null)
   const [form, setForm] = useState<Record<string, any>>({})
+  // 筛选
+  const [fRegion, setFRegion] = useState('')
+  const [fSubregion, setFSubregion] = useState('')
+  // 筛选选项
+  const [regions, setRegions] = useState<any[]>([])
+  const [subregions, setSubregions] = useState<any[]>([])
+
+  // 加载大区和二级区域选项
+  useEffect(() => {
+    api.list('world_regions', { limit: 100 }).then(r => setRegions(r.data)).catch(() => {})
+    api.list('world_subregions', { limit: 100 }).then(r => setSubregions(r.data)).catch(() => {})
+  }, [])
+
+  // 根据选中的大区过滤二级区域选项
+  const filteredSubregions = useMemo(() => {
+    if (!fRegion) return subregions
+    return subregions.filter(s => String(s.region_id) === fRegion)
+  }, [subregions, fRegion])
 
   async function reload() {
-    const r = await api.list(RESOURCE, { page, limit, search: search || undefined })
+    const params: Record<string, any> = { page, limit, search: search || undefined }
+    if (fRegion) params.region_id = fRegion
+    if (fSubregion) params.subregion_id = fSubregion
+    const r = await api.list(RESOURCE, params)
     setRows(r.data); setTotal(r.total)
   }
 
@@ -70,7 +101,7 @@ export default function CountriesPage() {
     reload()
       .catch(e => toast.error(e instanceof ApiError ? e.message : '加载失败'))
       .finally(() => setLoading(false))
-  }, [page, limit, search])
+  }, [page, limit, search, fRegion, fSubregion])
 
   const totalPages = Math.ceil(total / limit)
 
@@ -103,29 +134,63 @@ export default function CountriesPage() {
     }
   }
 
+  function clearFilters() {
+    setFRegion('')
+    setFSubregion('')
+    setSearch('')
+    setPage(1)
+  }
+
+  const hasFilters = search || fRegion || fSubregion
+
   return (
     <div className="space-y-4">
-      {/* 标题 */}
-      <div>
-        <h1 className="text-lg font-semibold">国家与地区</h1>
-        <p className="text-sm text-muted-foreground">
-          采用 ISO 3166-1 规范，支持搜索代码、国家名称
-        </p>
-      </div>
-
       {/* 工具栏 */}
-      <div className="flex items-center gap-2">
-        <div className="relative flex-1 max-w-xs">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative flex-1 min-w-[200px] max-w-xs">
           <IconSearch className="absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="搜索代码、国家名…"
+            placeholder="搜索代码、国家名、首都…"
             value={search}
             onChange={e => { setSearch(e.target.value); setPage(1) }}
             className="pl-8"
           />
         </div>
+        {/* 大区筛选 */}
+        <select
+          value={fRegion}
+          onChange={e => { setFRegion(e.target.value); setFSubregion(''); setPage(1) }}
+          className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+        >
+          <option value="">全部大区</option>
+          {regions.map(r => (
+            <option key={r.id} value={String(r.id)}>
+              {r.name_zh ? `${r.name_zh} (${r.name})` : r.name}
+            </option>
+          ))}
+        </select>
+        {/* 二级区域筛选 */}
+        <select
+          value={fSubregion}
+          onChange={e => { setFSubregion(e.target.value); setPage(1) }}
+          className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+        >
+          <option value="">全部二级区域</option>
+          {filteredSubregions.map(s => (
+            <option key={s.id} value={String(s.id)}>
+              {s.name_zh ? `${s.name_zh} (${s.name})` : s.name}
+            </option>
+          ))}
+        </select>
+        {/* 清除筛选 */}
+        {hasFilters && (
+          <Button variant="ghost" size="sm" onClick={clearFilters} className="text-muted-foreground">
+            <IconX className="mr-1 h-3.5 w-3.5" />
+            清除筛选
+          </Button>
+        )}
         {/* 国旗样式切换 */}
-        <div className="flex items-center gap-1 rounded-md border p-0.5">
+        <div className="ml-auto flex items-center gap-1 rounded-md border p-0.5">
           <button
             onClick={() => setFlagMode('realistic')}
             className={cn(
@@ -181,19 +246,26 @@ export default function CountriesPage() {
                   <TableCell>
                     <Flag flagCode={row.flag_code || row.code} mode={flagMode} />
                   </TableCell>
-                  {DISPLAY_COLS.map(col => (
-                    <TableCell key={col} className="whitespace-nowrap max-w-[200px] truncate" title={String(row[col] ?? '')}>
-                      {col === 'is_sovereign' ? (
-                        row.is_sovereign === 1
-                          ? <Badge>是</Badge>
-                          : <Badge variant="outline">否</Badge>
-                      ) : row[col] === null || row[col] === undefined ? (
-                        <span className="text-muted-foreground">—</span>
-                      ) : (
-                        String(row[col])
-                      )}
-                    </TableCell>
-                  ))}
+                  {DISPLAY_COLS.map(col => {
+                    let display: string
+                    const val = row[col]
+                    if (val === null || val === undefined || val === '') {
+                      display = '—'
+                    } else if (col === 'population') {
+                      display = Number(val).toLocaleString()
+                    } else if (col === 'gdp') {
+                      // CSV 中 gdp 单位为美元，转换为亿美元显示
+                      const gdpNum = parseFloat(val)
+                      display = gdpNum > 0 ? (gdpNum / 1e8).toFixed(1) : '—'
+                    } else {
+                      display = String(val)
+                    }
+                    return (
+                      <TableCell key={col} className="whitespace-nowrap max-w-[200px] truncate" title={String(val ?? '')}>
+                        {display === '—' ? <span className="text-muted-foreground">—</span> : display}
+                      </TableCell>
+                    )
+                  })}
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-1">
                       <Button variant="ghost" size="icon" onClick={() => toggleVisible(row)} title={row.visible === 1 ? '隐藏' : '显示'}>
@@ -233,7 +305,7 @@ export default function CountriesPage() {
           <DialogHeader>
             <DialogTitle>编辑国家 — {editing?.code}</DialogTitle>
             <DialogDescription>
-              {editing?.name} · 中文名、主权状态、国旗代码、可见性可编辑，其余为 ISO 标准只读
+              {editing?.name} · 中文名、主权状态、国旗代码、可见性可编辑，其余为只读
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -255,9 +327,41 @@ export default function CountriesPage() {
                 <span className="text-muted-foreground">数字代码</span>
                 <p className="font-mono font-medium">{editing?.numeric_code || '—'}</p>
               </div>
-              <div className="col-span-2">
-                <span className="text-muted-foreground">ISO 3166-2</span>
-                <p className="font-mono font-medium">{editing?.iso3166_2 || '—'}</p>
+              <div>
+                <span className="text-muted-foreground">首都</span>
+                <p className="font-medium">{editing?.capital || '—'}</p>
+              </div>
+              <div>
+                <span className="text-muted-foreground">大区</span>
+                <p className="font-medium">{editing?.region || '—'}</p>
+              </div>
+              <div>
+                <span className="text-muted-foreground">二级区域</span>
+                <p className="font-medium">{editing?.subregion || '—'}</p>
+              </div>
+              <div>
+                <span className="text-muted-foreground">货币</span>
+                <p className="font-medium">{editing?.currency || '—'}</p>
+              </div>
+              <div>
+                <span className="text-muted-foreground">电话代码</span>
+                <p className="font-mono font-medium">+{editing?.phonecode || '—'}</p>
+              </div>
+              <div>
+                <span className="text-muted-foreground">人口</span>
+                <p className="font-mono font-medium">{editing?.population ? Number(editing.population).toLocaleString() : '—'}</p>
+              </div>
+              <div>
+                <span className="text-muted-foreground">GDP</span>
+                <p className="font-mono font-medium">{editing?.gdp ? `$${(Number(editing.gdp) / 1e8).toFixed(1)} 亿` : '—'}</p>
+              </div>
+              <div>
+                <span className="text-muted-foreground">面积(km²)</span>
+                <p className="font-mono font-medium">{editing?.area_sq_km ? Number(editing.area_sq_km).toLocaleString() : '—'}</p>
+              </div>
+              <div>
+                <span className="text-muted-foreground">顶级域名</span>
+                <p className="font-mono font-medium">{editing?.tld || '—'}</p>
               </div>
             </div>
 
@@ -294,7 +398,6 @@ export default function CountriesPage() {
                 onChange={e => setForm(f => ({ ...f, flag_code: e.target.value }))}
                 placeholder={editing?.code}
               />
-              {/* 预览 */}
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <span>预览：</span>
                 <Flag flagCode={form.flag_code || editing?.code || ''} mode={flagMode} />
@@ -320,6 +423,40 @@ export default function CountriesPage() {
           </form>
         </DialogContent>
       </Dialog>
+    </div>
+  )
+}
+
+export default function CountriesPage() {
+  return (
+    <div className="space-y-4">
+      <div>
+        <h1 className="text-lg font-semibold">国家与地区</h1>
+        <p className="text-sm text-muted-foreground">
+          ISO 3166 标准，含国家、省级行政区、大区、二级区域
+        </p>
+      </div>
+
+      <Tabs defaultValue="countries">
+        <TabsList className="w-full">
+          <TabsTrigger value="countries">国家地区</TabsTrigger>
+          <TabsTrigger value="regions">省级行政区</TabsTrigger>
+          <TabsTrigger value="world_regions">大洲</TabsTrigger>
+          <TabsTrigger value="world_subregions">地理概念</TabsTrigger>
+        </TabsList>
+        <TabsContent value="countries" className="pt-4">
+          <CountriesTab />
+        </TabsContent>
+        <TabsContent value="regions" className="pt-4">
+          <ResourceTable resource="regions" />
+        </TabsContent>
+        <TabsContent value="world_regions" className="pt-4">
+          <ResourceTable resource="world_regions" />
+        </TabsContent>
+        <TabsContent value="world_subregions" className="pt-4">
+          <ResourceTable resource="world_subregions" />
+        </TabsContent>
+      </Tabs>
     </div>
   )
 }

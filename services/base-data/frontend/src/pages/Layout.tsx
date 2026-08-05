@@ -2,8 +2,9 @@ import { useState, useEffect } from 'react'
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import {
   IconLayoutDashboard, IconBook, IconLogout, IconMenu2, IconX,
-  IconFeather, IconRoute, IconWorld, IconMap, IconBuildingCommunity,
-  IconPlaneTilt, IconPlane, IconCalendarTime, IconUsers,
+  IconFeather, IconRoute, IconWorld, IconBuildingCommunity,
+  IconBuildingAirport, IconPlaneInflight, IconPlaneTilt,
+  IconCalendarTime, IconUsers, IconCurrencyDollar,
   IconChevronRight, IconDatabase, IconAlertCircle,
 } from '@tabler/icons-react'
 import { api, setToken } from '@/lib/api'
@@ -36,7 +37,7 @@ function CollapsibleGroup({
     <>
       <button
         onClick={() => setOpen(o => !o)}
-        className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-accent"
+        className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-[#efeee8]"
       >
         {icon}
         <span className="flex-1 text-left">{label}</span>
@@ -90,7 +91,7 @@ export default function Layout() {
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     cn(
       'flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-      isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-accent',
+      isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-[#efeee8]',
     )
 
   const groupLabel = 'px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground'
@@ -110,31 +111,39 @@ export default function Layout() {
 
       {/* 基础数据库 */}
       <div className={cn(groupLabel, 'mt-4')}>基础数据库</div>
-      <CollapsibleGroup label="通用数据" icon={<IconDatabase className="h-4 w-4 shrink-0" />} activePatterns={['/data/countries', '/data/regions', '/data/china-cities']}>
+      <CollapsibleGroup label="通用数据" icon={<IconDatabase className="h-4 w-4 shrink-0" />} activePatterns={['/data/countries', '/data/china-cities', '/data/languages', '/data/timezones', '/data/currencies']}>
         <NavLink to="/data/countries" className={linkClass} onClick={() => setSidebarOpen(false)}>
           <IconWorld className="h-4 w-4 shrink-0" />
           国家与地区
         </NavLink>
-        <NavLink to="/data/regions" className={linkClass} onClick={() => setSidebarOpen(false)}>
-          <IconMap className="h-4 w-4 shrink-0" />
-          世界二级行政区
-        </NavLink>
         <NavLink to="/data/china-cities" className={linkClass} onClick={() => setSidebarOpen(false)}>
           <IconBuildingCommunity className="h-4 w-4 shrink-0" />
-          中国城市数据
+          城市数据库
+        </NavLink>
+        <NavLink to="/data/languages" className={linkClass} onClick={() => setSidebarOpen(false)}>
+          <IconBook className="h-4 w-4 shrink-0" />
+          语言数据库
+        </NavLink>
+        <NavLink to="/data/timezones" className={linkClass} onClick={() => setSidebarOpen(false)}>
+          <IconCalendarTime className="h-4 w-4 shrink-0" />
+          时区数据库
+        </NavLink>
+        <NavLink to="/data/currencies" className={linkClass} onClick={() => setSidebarOpen(false)}>
+          <IconCurrencyDollar className="h-4 w-4 shrink-0" />
+          货币数据库
         </NavLink>
       </CollapsibleGroup>
-      <CollapsibleGroup label="航空数据" icon={<IconDatabase className="h-4 w-4 shrink-0" />}>
+      <CollapsibleGroup label="航空数据" icon={<IconPlaneTilt className="h-4 w-4 shrink-0" />} activePatterns={['/data/airports', '/data/airlines', '/data/planes', '/data/routes', '/data/flight-schedules', '/data/manufacturers']}>
         <NavLink to="/data/airports" className={linkClass} onClick={() => setSidebarOpen(false)}>
-          <IconPlaneTilt className="h-4 w-4 shrink-0" />
+          <IconBuildingAirport className="h-4 w-4 shrink-0" />
           机场数据库
         </NavLink>
         <NavLink to="/data/airlines" className={linkClass} onClick={() => setSidebarOpen(false)}>
-          <IconPlane className="h-4 w-4 shrink-0" />
+          <IconPlaneInflight className="h-4 w-4 shrink-0" />
           航司数据库
         </NavLink>
         <NavLink to="/data/planes" className={linkClass} onClick={() => setSidebarOpen(false)}>
-          <IconPlane className="h-4 w-4 shrink-0" />
+          <IconPlaneTilt className="h-4 w-4 shrink-0" />
           机型数据库
         </NavLink>
         <NavLink to="/data/manufacturers" className={linkClass} onClick={() => setSidebarOpen(false)}>

@@ -65,7 +65,14 @@ export interface ListResponse<T = any> {
 export interface User {
   id: number
   email: string
+  phone: string | null
+  status: number
+  avatar_url: string | null
+  nickname: string | null
+  timezone: string | null
+  locale: string | null
   created_at: string
+  updated_at: string | null
   last_login_at: string | null
 }
 
@@ -102,4 +109,6 @@ export const api = {
   },
   resetPassword: (userId: number, newPassword: string) =>
     request<{ ok: true }>('POST', '/api/admin/users/reset-password', { userId, newPassword }),
+  updateUser: (userId: number, body: Record<string, any>) =>
+    request<{ ok: true }>('PUT', `/api/admin/users/${userId}`, body),
 }
