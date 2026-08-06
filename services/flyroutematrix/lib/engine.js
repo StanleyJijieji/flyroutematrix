@@ -67,7 +67,7 @@ function visaCost(citySequence) {
   for (const [country, count] of Object.entries(entries)) {
     const tier = count > 1 ? 'multiple' : 'single';
     // 跨库拆分：先从 base.db 查该国城市码，再从 app.db 查 cost_refs
-    const cities = baseAllSafe("SELECT code FROM cities WHERE country_code=?", country);
+    const cities = baseAll("SELECT code FROM cities WHERE country_code=?", country);
     if (cities.length === 0) continue;
     const placeholders = cities.map(() => '?').join(',');
     const row = get(`SELECT price FROM cost_refs WHERE city_code IN (${placeholders}) AND category='visa' AND tier=?`, ...cities.map(c => c.code), tier);
@@ -271,26 +271,12 @@ function solve(params) {
       }
       if (!valid) continue;
 
-      // 签证：构建入境序列
-      let entrySequence;
-      if (isLoop) {
-        entrySequence = [cityInfo(originCode), ...permCodes.map(cityInfo), cityInfo(originCode)];
-      } else {
-        entrySequence = [
-          cityInfo(originCode),
-          cityInfo(destCode),
-          ...permCodes.map(cityInfo),
-          cityInfo(destCode),
-        ];
-      }
-      const visa = visaCost(entrySequence);
+      // 暂时只考虑纯机票价格（价格数据库未就绪）
+      const visa = { total: 0, detail: [] };
+      const cc = { lodging: 0, daily: 0, transport: 0, detail: { lodging: [], daily: [], transport: [] } };
 
-      // 住宿/日均/交通
-      const visitedCities = isLoop ? [...permCodes] : [destCode, ...permCodes];
-      const cc = cityCosts(visitedCities, tripDays, lodging_tier, daily_tier);
-
-      // 总成本
-      const cost = airfare + cc.lodging + cc.daily + cc.transport + visa.total;
+      // 总成本（仅机票）
+      const cost = airfare;
 
       // 舒适度
       const comfort = comfortScore(anchor, legs);

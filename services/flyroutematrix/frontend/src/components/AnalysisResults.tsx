@@ -66,10 +66,6 @@ export function AnalysisResults({ candidates, plan }: AnalysisResultsProps) {
             {/* Breakdown */}
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground mb-2">
               <span>机票 ¥{fmt(c.breakdown?.airfare)}</span>
-              <span>住宿 ¥{fmt(c.breakdown?.lodging)}</span>
-              <span>日常 ¥{fmt(c.breakdown?.daily)}</span>
-              <span>签证 ¥{fmt(c.breakdown?.visa)}</span>
-              <span>交通 ¥{fmt(c.breakdown?.transport)}</span>
             </div>
 
             {/* Footer */}

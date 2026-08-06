@@ -1,9 +1,12 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { format, differenceInCalendarDays } from 'date-fns'
 import { plans } from '@/lib/api'
-import type { Plan, Stopover, UserProfile } from '@/types'
+import type { Plan, UserProfile, City } from '@/types'
+import type { DateRange } from 'react-day-picker'
 import { CitySearchInput } from './CitySearchInput'
+import { RangePicker } from '@/components/base/date-picker'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -16,7 +19,7 @@ import {
   DialogTitle,
   DialogFooter,
 } from '@/components/ui/dialog'
-import { Plus, MapPin, Calendar, Plane, Loader2 } from 'lucide-react'
+import { Plus, MapPin, Calendar, Plane, Loader2, AlertCircle } from 'lucide-react'
 
 interface PlanListProps {
   onSelect: (planId: number) => void
@@ -31,6 +34,54 @@ const STATUS_VARIANT: Record<string, 'secondary' | 'default' | 'brand' | 'outlin
   analyzed: 'brand',
 }
 
+const MAX_TARGET_CITIES = 8
+
+// Chinese holiday date ranges for 2025-2027
+const HOLIDAYS: { name: string; start: string; end: string }[] = [
+  { name: '春节', start: '2025-01-25', end: '2025-02-09' },
+  { name: '五一', start: '2025-05-01', end: '2025-05-05' },
+  { name: '端午', start: '2025-05-31', end: '2025-06-02' },
+  { name: '国庆', start: '2025-10-01', end: '2025-10-08' },
+  { name: '春节', start: '2026-02-14', end: '2026-02-22' },
+  { name: '五一', start: '2026-05-01', end: '2026-05-05' },
+  { name: '端午', start: '2026-06-19', end: '2026-06-21' },
+  { name: '中秋', start: '2026-09-25', end: '2026-09-27' },
+  { name: '国庆', start: '2026-10-01', end: '2026-10-07' },
+  { name: '春节', start: '2027-02-10', end: '2027-02-17' },
+  { name: '五一', start: '2027-05-01', end: '2027-05-05' },
+  { name: '国庆', start: '2027-10-01', end: '2027-10-07' },
+]
+
+function detectHoliday(departDate: string): string | null {
+  if (!departDate) return null
+  for (const h of HOLIDAYS) {
+    if (departDate >= h.start && departDate <= h.end) {
+      return h.name
+    }
+  }
+  return null
+}
+
+function generatePlanName(
+  targetCities: City[],
+  dateRange: DateRange | undefined,
+): string {
+  if (targetCities.length === 0 || !dateRange?.from) return ''
+
+  const cityNames = targetCities.map((c) => c.name).join('、')
+  const days = dateRange.to
+    ? differenceInCalendarDays(dateRange.to, dateRange.from) + 1
+    : 1
+
+  const departStr = format(dateRange.from, 'yyyy-MM-dd')
+  const holiday = detectHoliday(departStr)
+
+  if (holiday) {
+    return `${cityNames}${holiday}${days}日游`
+  }
+  return `${cityNames} ${days}日游`
+}
+
 export function PlanList({ onSelect }: PlanListProps) {
   const { t } = useTranslation()
   const [planList, setPlanList] = useState<Plan[]>([])
@@ -38,14 +89,15 @@ export function PlanList({ onSelect }: PlanListProps) {
   const [showCreate, setShowCreate] = useState(false)
   const [creating, setCreating] = useState(false)
 
-  // New plan form
-  const [name, setName] = useState('')
+  // Form state
+  const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined)
   const [originCity, setOriginCity] = useState('')
+  const [originCityObj, setOriginCityObj] = useState<City | null>(null)
   const [returnCity, setReturnCity] = useState('')
-  const [diffReturn, setDiffReturn] = useState(false)
-  const [departDate, setDepartDate] = useState('')
-  const [returnDate, setReturnDate] = useState('')
-  const [stopovers, setStopovers] = useState<Stopover[]>([])
+  const [returnCityObj, setReturnCityObj] = useState<City | null>(null)
+  const [targetCities, setTargetCities] = useState<{ code: string; city: City | null }[]>([{ code: '', city: null }])
+  const [name, setName] = useState('')
+  const nameEditedRef = useRef(false)
 
   const loadPlans = useCallback(async () => {
     setLoading(true)
@@ -63,52 +115,94 @@ export function PlanList({ onSelect }: PlanListProps) {
     loadPlans()
   }, [loadPlans])
 
+  // Auto-generate plan name when target cities or date range change
+  useEffect(() => {
+    if (nameEditedRef.current) return
+    const cityObjects = targetCities
+      .map((tc) => tc.city)
+      .filter((c): c is City => c !== null)
+    const generated = generatePlanName(cityObjects, dateRange)
+    setName(generated)
+  }, [targetCities, dateRange])
+
   function resetForm() {
-    setName('')
+    setDateRange(undefined)
     setOriginCity('')
+    setOriginCityObj(null)
     setReturnCity('')
-    setDiffReturn(false)
-    setDepartDate('')
-    setReturnDate('')
-    setStopovers([])
+    setReturnCityObj(null)
+    setTargetCities([{ code: '', city: null }])
+    setName('')
+    nameEditedRef.current = false
   }
 
-  function addStopover() {
-    setStopovers([...stopovers, { city_code: '', priority: 50 }])
+  function addTargetCity() {
+    if (targetCities.length >= MAX_TARGET_CITIES) {
+      toast.error(t('plan.maxCitiesReached'))
+      return
+    }
+    setTargetCities([...targetCities, { code: '', city: null }])
   }
 
-  function removeStopover(idx: number) {
-    setStopovers(stopovers.filter((_, i) => i !== idx))
+  function removeTargetCity(idx: number) {
+    setTargetCities(targetCities.filter((_, i) => i !== idx))
   }
 
-  function updateStopover(idx: number, patch: Partial<Stopover>) {
-    setStopovers(stopovers.map((s, i) => (i === idx ? { ...s, ...patch } : s)))
+  function updateTargetCity(idx: number, code: string, city: City | null) {
+    setTargetCities(targetCities.map((tc, i) => (i === idx ? { code, city } : tc)))
+  }
+
+  function handleOriginSelect(city: City | null) {
+    setOriginCityObj(city)
+    if (city) {
+      // Pre-fill return city with origin
+      if (!returnCity || !returnCityObj) {
+        setReturnCity(city.code)
+        setReturnCityObj(city)
+      }
+    }
+  }
+
+  function handleReturnSelect(city: City | null) {
+    setReturnCityObj(city)
+  }
+
+  function handleNameChange(e: React.ChangeEvent<HTMLInputElement>) {
+    nameEditedRef.current = true
+    setName(e.target.value)
   }
 
   async function handleCreate() {
-    if (!name.trim()) {
-      toast.error(t('plan.name'))
+    const departDate = dateRange?.from ? format(dateRange.from, 'yyyy-MM-dd') : ''
+    const returnDate = dateRange?.to ? format(dateRange.to, 'yyyy-MM-dd') : ''
+
+    if (!departDate || !returnDate) {
+      toast.error(t('plan.travelDate'))
       return
     }
     if (!originCity) {
       toast.error(t('plan.origin'))
       return
     }
-    if (!departDate || !returnDate) {
-      toast.error(t('plan.departDate'))
+    const validTargetCities = targetCities.filter((tc) => tc.code)
+    if (validTargetCities.length === 0) {
+      toast.error(t('plan.stopovers'))
       return
     }
+    if (!name.trim()) {
+      toast.error(t('plan.name'))
+      return
+    }
+
     setCreating(true)
     try {
       await plans.create({
         name: name.trim(),
         origin_city: originCity,
-        return_city: diffReturn ? returnCity : originCity,
+        return_city: returnCity || originCity,
         depart_date: departDate,
         return_date: returnDate,
-        stopovers: stopovers
-          .filter((s) => s.city_code)
-          .map((s) => ({ city_code: s.city_code, priority: s.priority })),
+        stopovers: validTargetCities.map((tc) => ({ city_code: tc.code, priority: 50 })),
       })
       toast.success(t('common.confirm'))
       resetForm()
@@ -121,10 +215,12 @@ export function PlanList({ onSelect }: PlanListProps) {
     }
   }
 
+  const reachedMaxCities = targetCities.length >= MAX_TARGET_CITIES
+
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-border">
+      <div className="flex items-center justify-between p-4 border-b border-border shrink-0">
         <h2 className="text-lg font-semibold">{t('plan.title')}</h2>
         <Button variant="brand" size="sm" onClick={() => setShowCreate(true)}>
           <Plus className="h-4 w-4 mr-1" />
@@ -144,7 +240,7 @@ export function PlanList({ onSelect }: PlanListProps) {
             {t('plan.empty')}
           </div>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3">
             {planList.map((plan) => (
               <Card
                 key={plan.id}
@@ -196,109 +292,93 @@ export function PlanList({ onSelect }: PlanListProps) {
           </DialogHeader>
 
           <div className="flex flex-col gap-4">
-            {/* Name */}
+            {/* 1. Travel Date (first) */}
             <div className="flex flex-col gap-1.5">
-              <Label>{t('plan.name')}</Label>
-              <Input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder={t('plan.name')}
+              <Label>{t('plan.travelDate')}</Label>
+              <RangePicker
+                value={dateRange}
+                onChange={setDateRange}
+                placeholder={t('plan.travelDate')}
+                numberOfMonths={1}
               />
             </div>
 
-            {/* Origin City */}
+            {/* 2. Origin City (second) */}
             <div className="flex flex-col gap-1.5">
               <Label>{t('plan.origin')}</Label>
               <CitySearchInput
                 value={originCity}
                 onChange={setOriginCity}
+                onSelectCity={handleOriginSelect}
                 placeholder={t('plan.origin')}
               />
             </div>
 
-            {/* Return City */}
+            {/* 3. Target Cities (below origin) */}
             <div className="flex flex-col gap-2">
-              <label className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={diffReturn}
-                  onChange={(e) => {
-                    setDiffReturn(e.target.checked)
-                    if (!e.target.checked) setReturnCity('')
-                  }}
-                  className="rounded"
-                />
-                {t('plan.return')} (≠ {t('plan.origin')})
-              </label>
-              {diffReturn && (
-                <CitySearchInput
-                  value={returnCity}
-                  onChange={setReturnCity}
-                  placeholder={t('plan.return')}
-                />
+              <Label>{t('plan.stopovers')}</Label>
+              <div className="flex flex-col gap-2">
+                {targetCities.map((tc, idx) => (
+                  <div key={idx} className="flex items-center gap-2">
+                    <div className="flex-1">
+                      <CitySearchInput
+                        value={tc.code}
+                        onChange={(code) => updateTargetCity(idx, code, null)}
+                        onSelectCity={(city) => updateTargetCity(idx, city?.code || '', city)}
+                        placeholder={t('plan.stopovers')}
+                      />
+                    </div>
+                    {targetCities.length > 1 && (
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive"
+                        onClick={() => removeTargetCity(idx)}
+                      >
+                        ✕
+                      </Button>
+                    )}
+                  </div>
+                ))}
+              </div>
+              {/* Add target city button */}
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={addTargetCity}
+                disabled={reachedMaxCities}
+                className="w-full"
+              >
+                <Plus className="h-3 w-3 mr-1" />
+                {t('plan.addStopover')}
+              </Button>
+              {reachedMaxCities && (
+                <div className="flex items-center gap-1.5 text-xs text-orange-400">
+                  <AlertCircle className="h-3 w-3 shrink-0" />
+                  <span>{t('plan.maxCitiesReached')}</span>
+                </div>
               )}
             </div>
 
-            {/* Dates */}
-            <div className="grid grid-cols-2 gap-3">
-              <div className="flex flex-col gap-1.5">
-                <Label>{t('plan.departDate')}</Label>
-                <Input
-                  type="date"
-                  value={departDate}
-                  onChange={(e) => setDepartDate(e.target.value)}
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label>{t('plan.returnDate')}</Label>
-                <Input
-                  type="date"
-                  value={returnDate}
-                  onChange={(e) => setReturnDate(e.target.value)}
-                />
-              </div>
+            {/* 4. Return City (second-to-last) */}
+            <div className="flex flex-col gap-1.5">
+              <Label>{t('plan.return')}</Label>
+              <CitySearchInput
+                value={returnCity}
+                onChange={setReturnCity}
+                onSelectCity={handleReturnSelect}
+                placeholder={t('plan.return')}
+              />
             </div>
 
-            {/* Stopovers */}
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between">
-                <Label>{t('plan.stopovers')}</Label>
-                <Button size="sm" variant="ghost" onClick={addStopover}>
-                  <Plus className="h-3 w-3 mr-1" />
-                  {t('plan.addStopover')}
-                </Button>
-              </div>
-              {stopovers.map((s, idx) => (
-                <div key={idx} className="flex items-center gap-2">
-                  <div className="flex-1">
-                    <CitySearchInput
-                      value={s.city_code}
-                      onChange={(code) => updateStopover(idx, { city_code: code })}
-                      placeholder={t('plan.stopovers')}
-                    />
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
-                      value={s.priority}
-                      onChange={(e) => updateStopover(idx, { priority: Number(e.target.value) })}
-                      className="w-20 accent-brand"
-                      title={t('plan.priority')}
-                    />
-                    <span className="text-xs text-muted-foreground w-7 text-right">{s.priority}</span>
-                  </div>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive"
-                    onClick={() => removeStopover(idx)}
-                  >
-                    ✕
-                  </Button>
-                </div>
-              ))}
+            {/* 5. Plan Name (last, auto-generated) */}
+            <div className="flex flex-col gap-1.5">
+              <Label>{t('plan.name')}</Label>
+              <Input
+                value={name}
+                onChange={handleNameChange}
+                placeholder={t('plan.name')}
+              />
             </div>
           </div>
 

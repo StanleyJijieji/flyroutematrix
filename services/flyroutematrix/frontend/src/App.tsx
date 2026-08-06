@@ -4,6 +4,7 @@ import { profile } from '@/lib/api'
 import type { UserProfile } from '@/types'
 import AuthForm from '@/components/AuthForm'
 import Header from '@/components/Header'
+import Globe from '@/components/Globe'
 import { PlanList } from '@/components/PlanList'
 import { PlanDetail } from '@/components/PlanDetail'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
@@ -56,33 +57,39 @@ export default function App() {
     body = (
       <div className="flex min-h-screen flex-col bg-background">
         <Header user={user} onLogout={handleLogout} onSettingsUpdate={loadUser} />
-        <main className="flex-1 p-6">
-          <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as TabValue)}>
-            <TabsList>
-              <TabsTrigger value="plans">{t('tabs.plans')}</TabsTrigger>
-              <TabsTrigger value="fares">{t('tabs.fares')}</TabsTrigger>
-              <TabsTrigger value="costRefs">{t('tabs.costRefs')}</TabsTrigger>
-            </TabsList>
-            <TabsContent value="plans" className="mt-4">
-              {selectedPlanId !== null ? (
-                <div className="rounded-xl border border-border bg-card overflow-hidden h-[calc(100vh-12rem)]">
+        <main className="flex-1 flex overflow-hidden">
+          {/* 3D Globe - always visible */}
+          <div className="flex-1 relative min-w-0">
+            <Globe className="absolute inset-0" />
+          </div>
+
+          {/* Right panel - 1/3 width, min 400px */}
+          <aside className="w-1/3 min-w-[400px] max-w-[600px] border-l border-border bg-card flex flex-col overflow-hidden">
+            <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as TabValue)} className="flex flex-col h-full overflow-hidden">
+              <TabsList className="rounded-none border-b border-border justify-start px-2">
+                <TabsTrigger value="plans">{t('tabs.plans')}</TabsTrigger>
+                <TabsTrigger value="fares">{t('tabs.fares')}</TabsTrigger>
+                <TabsTrigger value="costRefs">{t('tabs.costRefs')}</TabsTrigger>
+              </TabsList>
+              <TabsContent value="plans" className="mt-0 flex-1 overflow-hidden">
+                {selectedPlanId !== null ? (
                   <PlanDetail planId={selectedPlanId} onBack={() => setSelectedPlanId(null)} />
+                ) : (
+                  <PlanList onSelect={setSelectedPlanId} />
+                )}
+              </TabsContent>
+              <TabsContent value="fares" className="mt-0 flex-1 overflow-y-auto p-4">
+                <div className="flex h-64 items-center justify-center text-muted-foreground">
+                  {t('common.comingSoon')}
                 </div>
-              ) : (
-                <PlanList onSelect={setSelectedPlanId} />
-              )}
-            </TabsContent>
-            <TabsContent value="fares" className="mt-4">
-              <div className="flex h-64 items-center justify-center text-muted-foreground">
-                {t('common.comingSoon')}
-              </div>
-            </TabsContent>
-            <TabsContent value="costRefs" className="mt-4">
-              <div className="flex h-64 items-center justify-center text-muted-foreground">
-                {t('common.comingSoon')}
-              </div>
-            </TabsContent>
-          </Tabs>
+              </TabsContent>
+              <TabsContent value="costRefs" className="mt-0 flex-1 overflow-y-auto p-4">
+                <div className="flex h-64 items-center justify-center text-muted-foreground">
+                  {t('common.comingSoon')}
+                </div>
+              </TabsContent>
+            </Tabs>
+          </aside>
         </main>
       </div>
     )

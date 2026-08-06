@@ -103,3 +103,8 @@ export const plans = {
 export const cities = {
   search: (q: string) => localApi(`/cities?q=${encodeURIComponent(q)}`),
 }
+
+// ---- Local Airports (flyroutematrix local, reads from base.db) ----
+export const localAirports = {
+  search: (q: string) => localApi(`/airports?q=${encodeURIComponent(q)}`),
+}

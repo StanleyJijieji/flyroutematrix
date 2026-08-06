@@ -7,6 +7,23 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+
+// 七牛 logo 图片反代（解决 HTTPS 混合内容问题）
+function proxyLogo(req, res, pathname) {
+  const qiniuUrl = `http://pics.jijieji.com${pathname}`;
+  const proxyReq = http.request(qiniuUrl, { method: 'GET' }, proxyRes => {
+    res.writeHead(proxyRes.statusCode || 200, {
+      'Content-Type': proxyRes.headers['content-type'] || 'image/png',
+      'Cache-Control': 'public, max-age=86400',
+    });
+    proxyRes.pipe(res);
+  });
+  proxyReq.on('error', () => {
+    res.writeHead(502, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ ok: false, error: '图片代理失败' }));
+  });
+  proxyReq.end();
+}
 const { readJSON, readBody, sendJSON, getBearerToken } = require('./lib/http');
 const auth = require('./lib/auth');
 const domain = require('./lib/domain');
@@ -190,7 +207,13 @@ async function handle(req, res) {
     return matched.handler(req, res, matched.params);
   }
 
-  if (req.method === 'GET' || req.method === 'HEAD') return serveStatic(req, res, pathname);
+  if (req.method === 'GET' || req.method === 'HEAD') {
+    // logo 图片反代
+    if (pathname.startsWith('/logos/')) {
+      return proxyLogo(req, res, pathname);
+    }
+    return serveStatic(req, res, pathname);
+  }
 
   sendJSON(res, 404, { ok: false, error: '未找到' });
 }

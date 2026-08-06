@@ -1,24 +1,28 @@
 import { useState, useRef, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cities } from '@/lib/api'
+import { cities, localAirports } from '@/lib/api'
 import type { City } from '@/types'
 import { Input } from '@/components/ui/input'
-import { Loader2 } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { Loader2, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 interface CitySearchInputProps {
   value: string
   onChange: (code: string) => void
+  onSelectCity?: (city: City | null) => void
   placeholder?: string
 }
 
-export function CitySearchInput({ value, onChange, placeholder }: CitySearchInputProps) {
+export function CitySearchInput({ value, onChange, onSelectCity, placeholder }: CitySearchInputProps) {
   const { t } = useTranslation()
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<City[]>([])
   const [showDropdown, setShowDropdown] = useState(false)
   const [loading, setLoading] = useState(false)
   const [selectedCity, setSelectedCity] = useState<City | null>(null)
+  const [airports, setAirports] = useState<string[]>([])
+  const [loadingAirports, setLoadingAirports] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const seqRef = useRef(0)
@@ -28,6 +32,7 @@ export function CitySearchInput({ value, onChange, placeholder }: CitySearchInpu
     if (!value) {
       setQuery('')
       setSelectedCity(null)
+      setAirports([])
       return
     }
     if (selectedCity && selectedCity.code === value) return
@@ -38,13 +43,36 @@ export function CitySearchInput({ value, onChange, placeholder }: CitySearchInpu
       const found = list.find((c) => c.code === value) || list[0]
       if (found) {
         setSelectedCity(found)
-        setQuery(formatCity(found))
+        fetchAirports(found)
       } else {
         setQuery(value)
       }
     }).catch(() => setQuery(value))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value])
+
+  // Fetch airport codes for a city
+  async function fetchAirports(city: City) {
+    setLoadingAirports(true)
+    try {
+      // Search by city name first, then by city code
+      let res = await localAirports.search(city.name)
+      let airportList = (res as any).data || []
+      // If no results by name, try by code
+      if (airportList.length === 0) {
+        res = await localAirports.search(city.code)
+        airportList = (res as any).data || []
+      }
+      const codes = airportList
+        .map((a: any) => a.iata)
+        .filter((c: string) => c && c.length > 0)
+      setAirports(codes)
+    } catch {
+      setAirports([])
+    } finally {
+      setLoadingAirports(false)
+    }
+  }
 
   // Click outside to close dropdown
   useEffect(() => {
@@ -64,15 +92,13 @@ export function CitySearchInput({ value, onChange, placeholder }: CitySearchInpu
     }
   }, [])
 
-  function formatCity(c: City) {
-    return `${c.code} · ${c.name} (${c.country_name || c.country_code})`
-  }
-
   function handleInput(e: React.ChangeEvent<HTMLInputElement>) {
     const val = e.target.value
     setQuery(val)
     if (selectedCity) {
       setSelectedCity(null)
+      setAirports([])
+      onSelectCity?.(null)
       onChange('')
     }
     if (!val.trim()) {
@@ -101,10 +127,55 @@ export function CitySearchInput({ value, onChange, placeholder }: CitySearchInpu
 
   function selectCity(c: City) {
     setSelectedCity(c)
-    setQuery(formatCity(c))
+    setQuery('')
     onChange(c.code)
+    onSelectCity?.(c)
     setShowDropdown(false)
     setResults([])
+    fetchAirports(c)
+  }
+
+  function clearSelection() {
+    setSelectedCity(null)
+    setAirports([])
+    setQuery('')
+    onChange('')
+    onSelectCity?.(null)
+  }
+
+  // Render selected state with flag + city + airports
+  if (selectedCity && !query) {
+    return (
+      <div ref={rootRef} className="relative w-full">
+        <div
+          className="flex items-center gap-2 h-10 w-full rounded-full border border-border bg-transparent px-3 cursor-pointer hover:border-brand/40 transition-colors"
+          onClick={clearSelection}
+        >
+          {/* Flag */}
+          <span
+            className={cn('fi', `fi-${selectedCity.country_code?.toLowerCase()}`)}
+            style={{ minWidth: '1.25em', minHeight: '0.875em' }}
+          />
+          {/* City name */}
+          <span className="text-sm font-medium truncate flex-1">
+            {selectedCity.name}
+          </span>
+          {/* Airport codes */}
+          {loadingAirports ? (
+            <Loader2 className="h-3 w-3 animate-spin text-muted-foreground shrink-0" />
+          ) : airports.length > 0 ? (
+            <div className="flex items-center gap-1 shrink-0">
+              {airports.map((code) => (
+                <Badge key={code} variant="secondary" className="text-[10px] px-1.5 py-0">
+                  {code}
+                </Badge>
+              ))}
+            </div>
+          ) : null}
+          <X className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -136,14 +207,13 @@ export function CitySearchInput({ value, onChange, placeholder }: CitySearchInpu
                 e.preventDefault()
                 selectCity(c)
               }}
-              onMouseEnter={(e) => {
-                const target = e.currentTarget
-                if (target.parentElement) {
-                  target.parentElement.querySelectorAll('[data-active]').forEach((el) => el.removeAttribute('data-active'))
-                }
-              }}
             >
-              <span className="flex-1 truncate">{formatCity(c)}</span>
+              <span
+                className={cn('fi', `fi-${c.country_code?.toLowerCase()}`)}
+                style={{ minWidth: '1.25em', minHeight: '0.875em' }}
+              />
+              <span className="flex-1 truncate">{c.name}</span>
+              <span className="text-xs text-muted-foreground">{c.code}</span>
             </div>
           ))}
         </div>
