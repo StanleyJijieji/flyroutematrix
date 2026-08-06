@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>2026 东南亚三国联游 · 行程规划</title>
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  /* Airbnb Colors */
+  --primary:#ff385c;
+  --primary-active:#e00b41;
+  --ink:#222222;
+  --body:#3f3f3f;
+  --muted:#6a6a6a;
+  --muted-soft:#929292;
+  --hairline:#dddddd;
+  --hairline-soft:#ebebeb;
+  --canvas:#ffffff;
+  --surface-soft:#f7f7f7;
+  --surface-strong:#f2f2f2;
+  --error:#c13515;
+  /* Country accent */
+  --vn:#e11d48; --vn-bg:#fff1f2;
+  --my:#d97706; --my-bg:#fffbeb;
+  --sg:#0ea5e9; --sg-bg:#f0f9ff;
+  --ret:#6366f1; --ret-bg:#eef2ff;
+  /* Radius */
+  --r-sm:8px; --r-md:14px; --r-lg:20px; --r-full:9999px;
+  /* Shadow (hover only) */
+  --shadow:rgba(0,0,0,0.02) 0 0 0 1px, rgba(0,0,0,0.04) 0 2px 6px, rgba(0,0,0,0.1) 0 4px 8px;
+  --max:1280px;
+}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,system-ui,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--canvas);color:var(--ink);line-height:1.6;min-height:100vh;padding-top:56px}
+a{color:inherit;text-decoration:none}
+
+/* ===== Tab Bar (sticky top, all screens) ===== */
+.tab-bar{position:fixed;top:0;left:0;right:0;background:var(--canvas);border-bottom:1px solid var(--hairline);display:flex;z-index:100;justify-content:center;height:56px}
+.tab-bar-inner{display:flex;max-width:var(--max);width:100%;align-items:stretch}
+.tab-btn{flex:1;background:none;border:none;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:500;color:var(--muted);cursor:pointer;transition:color .2s;font-family:inherit;border-bottom:2px solid transparent;position:relative}
+.tab-btn i{font-size:18px;line-height:1}
+.tab-btn.active{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+.tab-btn:hover:not(.active){color:var(--ink)}
+@media(min-width:744px){
+  .tab-btn{flex-direction:row;gap:8px;font-size:15px;padding:0;max-width:220px;margin:0 auto}
+  .tab-btn i{font-size:20px}
+}
+
+/* ===== Content ===== */
+.content{max-width:var(--max);margin:0 auto;padding:16px}
+@media(min-width:744px){.content{padding:24px}}
+@media(min-width:1128px){.content{padding:32px}}
+.tab-panel{display:none;animation:fadeIn .3s ease}
+.tab-panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===== Section header ===== */
+.section-title{font-size:18px;font-weight:700;color:var(--ink);margin:24px 0 12px;display:flex;align-items:center;gap:8px}
+.section-title:first-child{margin-top:0}
+.section-title i{font-size:22px;color:var(--ink)}
+@media(min-width:744px){.section-title{font-size:20px}}
+
+/* ===== Cards ===== */
+.card{background:var(--canvas);border:1px solid var(--hairline);border-radius:var(--r-md);padding:16px;transition:box-shadow .2s}
+@media(min-width:744px){.card{padding:20px}}
+.card:hover{box-shadow:var(--shadow)}
+
+/* ===== Overview Tab ===== */
+.ov-route{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.ov-route .city{display:inline-flex;align-items:center;gap:6px;background:var(--surface-soft);padding:6px 12px;border-radius:var(--r-full);font-size:14px;font-weight:600;white-space:nowrap}
+.ov-route .city .flag{font-size:16px}
+.ov-route .arrow{color:var(--muted);display:flex;align-items:center}
+.ov-route .arrow i{font-size:18px}
+.ov-meta{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.ov-meta span{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--body)}
+.ov-meta i{color:var(--muted)}
+
+.ov-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:24px}
+@media(min-width:744px){.ov-stats{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1128px){.ov-stats{grid-template-columns:repeat(4,1fr)}}
+.ov-stat{background:var(--canvas);border:1px solid var(--hairline);border-radius:var(--r-md);padding:20px 16px;text-align:center}
+.ov-stat .num{font-size:28px;font-weight:700;color:var(--ink);line-height:1.2}
+.ov-stat .label{font-size:14px;color:var(--muted);margin-top:4px}
+
+.ov-timeline{background:var(--canvas);border:1px solid var(--hairline);border-radius:var(--r-md);padding:20px;margin-bottom:24px}
+.ov-timeline h3{font-size:16px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.phase-steps{display:flex;flex-direction:column;gap:0}
+@media(min-width:744px){.phase-steps{flex-direction:row;align-items:stretch;overflow-x:auto}}
+.phase-step{flex:1;display:flex;flex-direction:row;align-items:flex-start;gap:10px;padding:8px 0;position:relative}
+@media(min-width:744px){.phase-step{flex-direction:column;align-items:center;text-align:center;min-width:120px}}
+.phase-step .dot{width:28px;height:28px;border-radius:var(--r-full);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;font-size:13px;font-weight:700}
+.phase-step.vn .dot{background:var(--vn)}
+.phase-step.my .dot{background:var(--my)}
+.phase-step.sg .dot{background:var(--sg)}
+.phase-step.ret .dot{background:var(--ret)}
+.phase-step .info{font-size:13px;color:var(--body)}
+.phase-step .info strong{display:block;color:var(--ink);font-size:13px;font-weight:600;margin-bottom:2px}
+.phase-step .line-h{display:none}
+@media(min-width:744px){.phase-step .line-h{display:block;position:absolute;top:14px;left:50%;width:100%;height:2px;background:var(--hairline);z-index:0}.phase-step:last-child .line-h{display:none}.phase-step .dot{position:relative;z-index:1}}
+
+.ov-remind{margin-bottom:24px}
+.remind-item{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border:1px solid var(--hairline);border-radius:var(--r-md);margin-bottom:8px;background:var(--canvas)}
+.remind-item .ri-icon{flex-shrink:0;font-size:20px;margin-top:2px}
+.remind-item.critical .ri-icon{color:var(--primary)}
+.remind-item.important .ri-icon{color:#d97706}
+.remind-item .ri-body{flex:1;min-width:0}
+.remind-item .ri-title{font-size:14px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.remind-item .ri-deadline{font-size:12px;font-weight:600;color:var(--primary);white-space:nowrap}
+.remind-item .ri-desc{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.5}
+
+/* API spec */
+.api-spec{background:var(--surface-soft);border:1px solid var(--hairline);border-radius:var(--r-md);padding:20px;margin-top:24px}
+.api-spec h3{font-size:16px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.api-spec p{font-size:13px;color:var(--muted);margin-bottom:12px}
+.api-spec table{width:100%;border-collapse:collapse;font-size:13px}
+.api-spec th,.api-spec td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--hairline-soft)}
+.api-spec th{font-weight:600;color:var(--ink);background:var(--canvas)}
+.api-spec td{color:var(--body)}
+.api-spec td:first-child{font-weight:600;color:var(--primary)}
+
+/* ===== Progress (shared) ===== */
+.progress-box{background:var(--canvas);border:1px solid var(--hairline);border-radius:var(--r-md);padding:16px;margin-bottom:16px}
+@media(min-width:744px){.progress-box{padding:20px}}
+.progress-bar{height:8px;background:var(--surface-strong);border-radius:var(--r-full);overflow:hidden;margin-top:8px}
+.progress-fill{height:100%;background:var(--primary);border-radius:var(--r-full);transition:width .4s ease;width:0}
+.progress-text{font-size:14px;color:var(--muted);margin-top:8px}
+.progress-head{display:flex;justify-content:space-between;align-items:center}
+.progress-head .ph-title{font-weight:600;font-size:16px}
+.progress-head .ph-pct{font-size:16px;font-weight:700;color:var(--primary)}
+
+/* ===== Checklist ===== */
+.checklist-grid{display:block}
+@media(min-width:744px){.checklist-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}}
+.checklist-group{margin-bottom:20px}
+.checklist-group-title{font-size:14px;font-weight:600;color:var(--muted);margin-bottom:10px;padding-left:4px;display:flex;align-items:center;gap:8px}
+.checklist-group-title i{font-size:18px}
+.check-item{background:var(--canvas);border:1px solid var(--hairline);border-radius:var(--r-md);padding:14px;margin-bottom:8px;display:flex;gap:12px;transition:box-shadow .2s,opacity .3s;position:relative}
+.check-item:hover{box-shadow:var(--shadow)}
+.check-item.done{opacity:.55}
+.check-item.done .check-item-title{text-decoration:line-through;color:var(--muted-soft)}
+.check-item.done .check-item-desc{color:var(--muted-soft)}
+.check-box{width:24px;height:24px;border:2px solid var(--hairline);border-radius:var(--r-sm);flex-shrink:0;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.check-box.checked{background:var(--ink);border-color:var(--ink)}
+.check-box.checked i{color:#fff;font-size:14px}
+.check-box i{display:none}
+.check-box.checked i{display:block}
+.check-item-body{flex:1;min-width:0}
+.check-item-title{font-weight:600;font-size:15px;color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.check-item-desc{font-size:13px;color:var(--body);margin-top:4px;line-height:1.5}
+.urgency{font-size:11px;font-weight:600;padding:2px 8px;border-radius:var(--r-full);white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.urgency.critical{background:var(--primary);color:#fff}
+.urgency.important{background:#fef3c7;color:#d97706}
+.urgency.normal{background:#dbeafe;color:#2563eb}
+.deadline-tag{font-size:12px;color:var(--primary);font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:3px}
+
+/* ===== Transport ===== */
+.phase-label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:6px 14px;border-radius:var(--r-full);margin:20px 0 12px;width:fit-content}
+.phase-label.vn{background:var(--vn-bg);color:var(--vn)}
+.phase-label.my{background:var(--my-bg);color:var(--my)}
+.phase-label.sg{background:var(--sg-bg);color:var(--sg)}
+.phase-label.ret{background:var(--ret-bg);color:var(--ret)}
+.phase-label:first-child{margin-top:0}
+.phase-label i{font-size:18px}
+
+.transport-grid{display:block}
+@media(min-width:1128px){.transport-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}}
+.transport-card{background:var(--canvas);border:1px solid var(--hairline);border-left:4px solid var(--primary);border-radius:var(--r-md);padding:16px;margin-bottom:12px;transition:box-shadow .2s}
+@media(min-width:744px){.transport-card{padding:20px}}
+.transport-card:hover{box-shadow:var(--shadow)}
+.transport-card.vn{border-left-color:var(--vn)}
+.transport-card.my{border-left-color:var(--my)}
+.transport-card.sg{border-left-color:var(--sg)}
+.transport-card.ret{border-left-color:var(--ret)}
+.tc-header{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.tc-date{font-size:13px;font-weight:600;color:var(--ink);background:var(--surface-soft);padding:4px 10px;border-radius:var(--r-sm);white-space:nowrap}
+.tc-day{font-size:13px;color:var(--muted)}
+.tc-route{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tc-node{display:flex;flex-direction:column;align-items:center;min-width:60px}
+.tc-node .time{font-size:13px;font-weight:700;color:var(--ink)}
+.tc-node .place{font-size:12px;color:var(--muted);text-align:center;line-height:1.3}
+.tc-arrow{display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;min-width:40px}
+.tc-arrow .line{height:2px;background:var(--hairline);flex:1;width:100%;min-width:20px}
+.tc-arrow i{font-size:16px;color:var(--muted)}
+.tc-arrow .label{font-size:11px;color:var(--muted-soft);white-space:nowrap}
+.tc-notes{font-size:13px;color:var(--body);margin-top:12px;padding-top:12px;border-top:1px solid var(--hairline-soft)}
+.tc-notes ul{list-style:none;padding:0}
+.tc-notes li{padding:3px 0;padding-left:18px;position:relative}
+.tc-notes li::before{content:"";position:absolute;left:4px;top:12px;width:4px;height:4px;border-radius:50%;background:var(--muted-soft)}
+.tc-warn{background:#fffbeb;border:1px solid #fde68a;border-radius:var(--r-sm);padding:10px 12px;margin-top:10px;font-size:13px;color:#92400e;display:flex;gap:8px;align-items:flex-start}
+.tc-warn i{flex-shrink:0;font-size:16px;color:#d97706;margin-top:2px}
+
+.loop-verify{background:var(--canvas);border:1px solid var(--hairline);border-radius:var(--r-md);padding:20px;margin-top:20px}
+.loop-verify h3{font-size:16px;font-weight:600;color:var(--ink);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.loop-verify h3 i{color:#059669}
+.loop-item{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--body);padding:4px 0}
+.loop-item i{color:#059669;font-size:16px}
+.loop-chain{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px;margin-top:12px}
+.loop-chain .step{background:var(--surface-soft);padding:4px 10px;border-radius:var(--r-sm);border:1px solid var(--hairline-soft);font-weight:600;color:var(--ink)}
+.loop-chain .sep{color:#059669;font-weight:700}
+
+.pitfall-box{background:var(--canvas);border:1px solid var(--hairline);border-radius:var(--r-md);padding:20px;margin-top:20px}
+.pitfall-box h3{font-size:16px;font-weight:600;color:var(--ink);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.pitfall-box h3 i{color:var(--primary)}
+.pitfall-item{display:flex;gap:10px;padding:8px 0;font-size:13px;color:var(--body);line-height:1.5;border-bottom:1px solid var(--hairline-soft)}
+.pitfall-item:last-child{border-bottom:none}
+.pitfall-item .pf-icon{flex-shrink:0;font-size:16px;margin-top:2px}
+.pitfall-item .pf-icon.crit{color:var(--primary)}
+.pitfall-item .pf-icon.warn{color:#d97706}
+.pitfall-item .pf-icon.ok{color:#059669}
+.pitfall-item strong{font-weight:600;color:var(--ink)}
+
+/* ===== Daily ===== */
+.daily-grid{display:block}
+@media(min-width:1128px){.daily-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}}
+.day-card{background:var(--canvas);border:1px solid var(--hairline);border-top:4px solid var(--primary);border-radius:var(--r-md);margin-bottom:12px;overflow:hidden;transition:box-shadow .2s}
+.day-card:hover{box-shadow:var(--shadow)}
+.day-card.vn{border-top-color:var(--vn)}
+.day-card.my{border-top-color:var(--my)}
+.day-card.sg{border-top-color:var(--sg)}
+.day-card.ret{border-top-color:var(--ret)}
+.day-header{padding:14px 16px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.day-header-left{display:flex;align-items:center;gap:10px;min-width:0}
+.day-num{font-size:12px;font-weight:700;color:#fff;background:var(--primary);padding:3px 10px;border-radius:var(--r-full);white-space:nowrap;flex-shrink:0}
+.day-card.vn .day-num{background:var(--vn)}
+.day-card.my .day-num{background:var(--my)}
+.day-card.sg .day-num{background:var(--sg)}
+.day-card.ret .day-num{background:var(--ret)}
+.day-title{font-size:15px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.day-date{font-size:12px;color:var(--muted);white-space:nowrap}
+.day-toggle{color:var(--muted);transition:transform .2s;flex-shrink:0;font-size:16px}
+.day-card.open .day-toggle{transform:rotate(90deg)}
+.day-body{display:none;padding:0 16px 16px}
+.day-card.open .day-body{display:block}
+.schedule-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--hairline-soft)}
+.schedule-item:last-child{border-bottom:none}
+.sch-time{font-size:13px;font-weight:700;color:var(--primary);min-width:80px;flex-shrink:0;padding-top:1px}
+.day-card.vn .sch-time{color:var(--vn)}
+.day-card.my .sch-time{color:var(--my)}
+.day-card.sg .sch-time{color:var(--sg)}
+.day-card.ret .sch-time{color:var(--ret)}
+.sch-content{font-size:14px;color:var(--ink);line-height:1.5}
+.sch-content .tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 7px;border-radius:var(--r-sm);margin-right:4px;vertical-align:middle}
+.sch-content .tag.food{background:#fef3c7;color:#d97706}
+.sch-content .tag.sight{background:#dbeafe;color:#2563eb}
+.sch-content .tag.transport{background:var(--ret-bg);color:#4f46e5}
+.sch-content .tag.tip{background:#d1fae5;color:#059669}
+.sch-content .tag.todo{background:#fce7f3;color:#db2777}
+.sch-content strong{font-weight:600}
+
+/* ===== Packing ===== */
+.pack-subtabs{display:flex;gap:0;margin-bottom:16px;background:var(--canvas);border:1px solid var(--hairline);border-radius:var(--r-md);overflow:hidden}
+.pack-subtab{flex:1;padding:12px 4px;border:none;background:none;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s;font-family:inherit;border-bottom:3px solid transparent;display:flex;align-items:center;justify-content:center;gap:8px}
+@media(min-width:744px){.pack-subtab{font-size:15px;padding:14px}}
+.pack-subtab i{font-size:18px}
+.pack-subtab.active{color:var(--primary);border-bottom-color:var(--primary)}
+.pack-subtab:hover:not(.active){color:var(--ink)}
+
+.pack-grid{display:block}
+@media(min-width:744px){.pack-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}}
+@media(min-width:1128px){.pack-grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+
+<!-- Tab Bar (sticky top) -->
+<nav class="tab-bar">
+  <div class="tab-bar-inner">
+    <button class="tab-btn active" data-tab="overview">
+      <i class="ti ti-layout-grid"></i><span>概览</span>
+    </button>
+    <button class="tab-btn" data-tab="checklist">
+      <i class="ti ti-checkbox"></i><span>待办准备</span>
+    </button>
+    <button class="tab-btn" data-tab="transport">
+      <i class="ti ti-route"></i><span>交通闭环</span>
+    </button>
+    <button class="tab-btn" data-tab="daily">
+      <i class="ti ti-calendar-event"></i><span>每日行程</span>
+    </button>
+    <button class="tab-btn" data-tab="packing">
+      <i class="ti ti-backpack"></i><span>物品清单</span>
+    </button>
+  </div>
+</nav>
+
+<!-- Content -->
+<div class="content">
+
+  <!-- ===== Tab 0: Overview ===== -->
+  <div class="tab-panel active" id="panel-overview">
+    <div class="card">
+      <div class="ov-route">
+        <span class="city"><span class="flag">🇨🇳</span>北京</span>
+        <span class="arrow"><i class="ti ti-plane"></i></span>
+        <span class="city"><span class="flag">🇻🇳</span>河内</span>
+        <span class="arrow"><i class="ti ti-plane"></i></span>
+        <span class="city"><span class="flag">🇲🇾</span>吉隆坡</span>
+        <span class="arrow"><i class="ti ti-bus"></i></span>
+        <span class="city">士乃</span>
+        <span class="arrow"><i class="ti ti-car"></i></span>
+        <span class="city"><span class="flag">🇸🇬</span>新加坡</span>
+        <span class="arrow"><i class="ti ti-plane"></i></span>
+        <span class="city"><span class="flag">🇻🇳</span>河内</span>
+        <span class="arrow"><i class="ti ti-plane"></i></span>
+        <span class="city">福州</span>
+        <span class="arrow"><i class="ti ti-plane"></i></span>
+        <span class="city"><span class="flag">🇨🇳</span>北京</span>
+      </div>
+      <div class="ov-meta">
+        <span><i class="ti ti-calendar"></i> 9月25日 – 10月6日</span>
+        <span><i class="ti ti-users"></i> 家庭出行（含4岁儿童）</span>
+        <span><i class="ti ti-plane"></i> 6次飞行 · 2次跨境陆路</span>
+      </div>
+    </div>
+
+    <div class="ov-stats">
+      <div class="ov-stat"><div class="num">12</div><div class="label">天行程</div></div>
+      <div class="ov-stat"><div class="num">3</div><div class="label">个国家</div></div>
+      <div class="ov-stat"><div class="num">6</div><div class="label">次飞行</div></div>
+      <div class="ov-stat"><div class="num">11</div><div class="label">晚住宿</div></div>
+    </div>
+
+    <div class="ov-timeline">
+      <h3><i class="ti ti-route"></i> 交通阶段时间线</h3>
+      <div class="phase-steps">
+        <div class="phase-step vn"><div class="dot">1</div><div class="line-h"></div><div class="info"><strong>北京→河内</strong>9/25 · 2段航班</div></div>
+        <div class="phase-step my"><div class="dot">2</div><div class="line-h"></div><div class="info"><strong>河内→吉隆坡</strong>9/28 · 直飞4h15m</div></div>
+        <div class="phase-step my"><div class="dot">3</div><div class="line-h"></div><div class="info"><strong>吉隆坡→士乃</strong>9/30 · 巴士/包车</div></div>
+        <div class="phase-step sg"><div class="dot">4</div><div class="line-h"></div><div class="info"><strong>新山→新加坡</strong>10/2 · 跨境包车</div></div>
+        <div class="phase-step ret"><div class="dot">5</div><div class="line-h"></div><div class="info"><strong>新加坡→KL→河内</strong>10/4 · 2段航班</div></div>
+        <div class="phase-step ret"><div class="dot">6</div><div class="line-h"></div><div class="info"><strong>河内→福州→北京</strong>10/5-6 · 2段航班</div></div>
+      </div>
+    </div>
+
+    <div class="section-title"><i class="ti ti-bell"></i> 关键提醒</div>
+    <div class="ov-remind">
+      <div class="remind-item critical">
+        <i class="ti ti-alert-circle ri-icon"></i>
+        <div class="ri-body">
+          <div class="ri-title">越南电子签证 — 多次入境 <span class="ri-deadline"><i class="ti ti-clock"></i> 9月10日前</span></div>
+          <div class="ri-desc">10/4从吉隆坡飞回河内需再次入境，单次签证将无法通关！最晚9月10日前申请。</div>
+        </div>
+      </div>
+      <div class="remind-item critical">
+        <i class="ti ti-alert-circle ri-icon"></i>
+        <div class="ri-body">
+          <div class="ri-title">预订新马跨境包车（10/2） <span class="ri-deadline"><i class="ti ti-clock"></i> 10月1日前</span></div>
+          <div class="ri-desc">从新山到新加坡，提前1-2天预约。直达酒店无需搬行李，7:30前出发避峰。</div>
+        </div>
+      </div>
+      <div class="remind-item important">
+        <i class="ti ti-clock ri-icon"></i>
+        <div class="ri-body">
+          <div class="ri-title">马来西亚入境卡 MDAC <span class="ri-deadline"><i class="ti ti-clock"></i> 9月26-27日</span></div>
+          <div class="ri-desc">免签但必须入境前3天内在线填写。9/28入境，即9/26-27填写。</div>
+        </div>
+      </div>
+      <div class="remind-item important">
+        <i class="ti ti-clock ri-icon"></i>
+        <div class="ri-body">
+          <div class="ri-title">新加坡入境卡 SG Arrival Card <span class="ri-deadline"><i class="ti ti-clock"></i> 9月30日-10月1日</span></div>
+          <div class="ri-desc">免签但必须入境前3天内申报。10/2入境，即9/30-10/1申报。通过 MyICA Mobile APP 填写。</div>
+        </div>
+      </div>
+      <div class="remind-item important">
+        <i class="ti ti-clock ri-icon"></i>
+        <div class="ri-body">
+          <div class="ri-title">预订吉隆坡→士乃交通（9/30） <span class="ri-deadline"><i class="ti ti-clock"></i> 9月29日前</span></div>
+          <div class="ri-desc">巴士约4h或包车3.5h，带娃建议包车。务必提前1-2天预订。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="api-spec">
+      <h3><i class="ti ti-server"></i> 部署数据同步 API</h3>
+      <p>用于在线部署时同步勾选状态到用户中心</p>
+      <table>
+        <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+        <tr><td>GET</td><td>/api/trip/state</td><td>获取用户所有勾选状态，参数: user_id</td></tr>
+        <tr><td>POST</td><td>/api/trip/toggle</td><td>切换勾选状态，body: {user_id, item_id, checked}</td></tr>
+        <tr><td>POST</td><td>/api/trip/sync</td><td>批量同步，body: {user_id, states: {item_id: checked, ...}}</td></tr>
+      </table>
+      <p>数据表 trip_checklist_state: id, user_id(varchar), item_id(varchar), checked(boolean), updated_at(timestamp)</p>
+    </div>
+  </div>
+
+  <!-- ===== Tab 1: Checklist ===== -->
+  <div class="tab-panel" id="panel-checklist">
+    <div class="progress-box">
+      <div class="progress-head">
+        <span class="ph-title">整体准备进度</span>
+        <span class="ph-pct" id="progressPercent">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-text" id="progressText">0 / 0 项已完成</div>
+    </div>
+    <div class="checklist-grid" id="checklistContainer"></div>
+  </div>
+
+  <!-- ===== Tab 2: Transport ===== -->
+  <div class="tab-panel" id="panel-transport">
+    <div id="transportContainer"></div>
+    <div class="loop-verify">
+      <h3><i class="ti ti-circle-check"></i> 闭环验证 · 完整链路无断点</h3>
+      <div class="loop-item"><i class="ti ti-check"></i> 9/25 北京→厦门→河内（2段航班衔接，中转3h充裕）</div>
+      <div class="loop-item"><i class="ti ti-check"></i> 9/28 河内→吉隆坡（直飞4h15m，当天Grab/快线入市区）</div>
+      <div class="loop-item"><i class="ti ti-check"></i> 9/30 吉隆坡→士乃（巴士4h或包车，下午出发晚上到）</div>
+      <div class="loop-item"><i class="ti ti-check"></i> 10/2 新山→新加坡（跨境包车直达酒店，7:30前出发避峰）</div>
+      <div class="loop-item"><i class="ti ti-check"></i> 10/4 新加坡→吉隆坡→河内（陆路/飞回KL，T2转机飞河内）</div>
+      <div class="loop-item"><i class="ti ti-check"></i> 10/5 河内→福州（直飞3h25m，入住兰欧酒店¥175）</div>
+      <div class="loop-item"><i class="ti ti-check"></i> 10/6 福州→北京（早班机8:00，10:55到家）</div>
+      <div class="loop-chain">
+        <span class="step">北京✈️厦门</span><span class="sep">→</span>
+        <span class="step">厦门✈️河内</span><span class="sep">→</span>
+        <span class="step">河内✈️吉隆坡</span><span class="sep">→</span>
+        <span class="step">KL🚌士乃</span><span class="sep">→</span>
+        <span class="step">士乃🚗新加坡</span><span class="sep">→</span>
+        <span class="step">新加坡✈️KL</span><span class="sep">→</span>
+        <span class="step">KL✈️河内</span><span class="sep">→</span>
+        <span class="step">河内✈️福州</span><span class="sep">→</span>
+        <span class="step">福州✈️北京</span>
+      </div>
+    </div>
+    <div class="pitfall-box">
+      <h3><i class="ti ti-alert-triangle"></i> 交通踩坑预警</h3>
+      <div class="pitfall-item"><i class="ti ti-alert-circle pf-icon crit"></i><div><strong>越南签证必须多次入境：</strong>10/4从吉隆坡飞回河内过夜，需再次凭签证入境。单次签证将无法通关！最晚9月10日前申请。</div></div>
+      <div class="pitfall-item"><i class="ti ti-alert-triangle pf-icon warn"></i><div><strong>KL→士乃交通务必提前订：</strong>无论选巴士还是包车，建议提前1-2天预订。巴士约4小时，包车更灵活但价格更高。</div></div>
+      <div class="pitfall-item"><i class="ti ti-alert-circle pf-icon crit"></i><div><strong>新马跨境包车提前预约：</strong>10/2从新山过关到新加坡，务必提前1-2天预订跨境包车。直达新加坡酒店无需搬行李，对带娃家庭极度友好。</div></div>
+      <div class="pitfall-item"><i class="ti ti-alert-triangle pf-icon warn"></i><div><strong>10/4时间紧凑：</strong>新加坡→吉隆坡需上午搞定，15:00前到KL T2办理登机。建议选早班飞机或前一晚包车到KL。</div></div>
+      <div class="pitfall-item"><i class="ti ti-alert-triangle pf-icon warn"></i><div><strong>早班机提前安排出发：</strong>9/28（06:30到河内机场）、10/6（06:00退房），前一晚务必预约Grab/出租车。</div></div>
+      <div class="pitfall-item"><i class="ti ti-info-circle pf-icon ok"></i><div><strong>儿童防寒：</strong>东南亚室内冷气极强（商场/机场/海洋馆），室外炎热，随身带薄外套防感冒。</div></div>
+    </div>
+  </div>
+
+  <!-- ===== Tab 3: Daily ===== -->
+  <div class="tab-panel" id="panel-daily">
+    <div class="daily-grid" id="dailyContainer"></div>
+  </div>
+
+  <!-- ===== Tab 4: Packing ===== -->
+  <div class="tab-panel" id="panel-packing">
+    <div class="progress-box">
+      <div class="progress-head">
+        <span class="ph-title">打包进度</span>
+        <span class="ph-pct" id="packProgressPercent">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="packProgressFill"></div></div>
+      <div class="progress-text" id="packProgressText">0 / 0 项已完成</div>
+    </div>
+    <div class="pack-subtabs">
+      <button class="pack-subtab active" data-packsub="bring"><i class="ti ti-package"></i> 出发前要带的</button>
+      <button class="pack-subtab" data-packsub="buy"><i class="ti ti-shopping-cart"></i> 当地要买的</button>
+    </div>
+    <div class="pack-grid" id="packingContainer"></div>
+  </div>
+
+</div>
+
+<script>
+// ===== Tab 1 Data: Checklist =====
+const checklistData = [
+  {
+    group: "签证与证件",
+    icon: "🛂",
+    items: [
+      {
+        id:"visa-vn", urgency:"critical", deadline:"9月10日前",
+        title:"越南电子签证 (E-visa) — 多次入境",
+        desc:"在越南电子签证官网申请，务必选「多次入境」或「两次入境」（10/4从吉隆坡飞回河内需再次入境）。上传护照信息页 + 白底证件照，费用约 $25-50/人。审批约3-5个工作日。建议打出纸质版随身携带。"
+      },
+      {
+        id:"passport", urgency:"critical", deadline:"9月24日前",
+        title:"检查护照有效期",
+        desc:"护照有效期需在 2027年4月以后（剩余6个月以上）。不满足需尽快换发，否则无法登机/入境。"
+      },
+      {
+        id:"print-tickets", urgency:"important", deadline:"9月24日前",
+        title:"打印所有机票行程单（英文版）",
+        desc:"6段航班的英文行程单均需打印纸质版，过境和入境海关常查验。建议每段打印2份备用。同时打印酒店预订单。"
+      },
+      {
+        id:"print-visa", urgency:"important", deadline:"9月24日前",
+        title:"打印越南电子签证纸质版",
+        desc:"E-visa审批通过后打印纸质版，随身携带。入境越南时海关需查验（共2次入境：9/25和10/4）。"
+      },
+    ]
+  },
+  {
+    group: "入境卡申报",
+    icon: "📝",
+    items: [
+      {
+        id:"mdac", urgency:"important", deadline:"9月26日-27日",
+        title:"马来西亚入境卡 (MDAC)",
+        desc:"免签但必须入境前3天内在线填写。9/28入境，即9/26-27填写。官网免费填写，完成后打印或截图保存PDF确认单。填写网址：imigresen-online.imi.gov.my"
+      },
+      {
+        id:"sg-card", urgency:"important", deadline:"9月30日-10月1日",
+        title:"新加坡入境卡 (SG Arrival Card)",
+        desc:"免签但必须入境前3天内申报。10/2入境，即9/30-10/1申报。通过 MyICA Mobile APP 或官网免费填写，含健康申报，填妥后保存二维码。"
+      },
+    ]
+  },
+  {
+    group: "APP与预订",
+    icon: "📱",
+    items: [
+      {
+        id:"grab", urgency:"important", deadline:"出发前",
+        title:"安装 Grab APP 并绑定支付",
+        desc:"越南和马来西亚统一使用 Grab 叫车，支持绑定 Visa/Mastercard 或支付宝。提前注册账号、绑定支付方式，落地即可使用。新加坡也可用 Grab 或 Gojek。"
+      },
+      {
+        id:"myica", urgency:"normal", deadline:"出发前",
+        title:"安装 MyICA Mobile APP",
+        desc:"用于填写新加坡入境卡，比网页版更方便。提前安装注册好，9/30-10/1直接申报。"
+      },
+      {
+        id:"cross-border", urgency:"critical", deadline:"10月1日前",
+        title:"预订新马跨境包车（10/2使用）",
+        desc:"从新山到新加坡，提前1-2天预约跨境包车。优势：直达新加坡酒店无需下车搬行李，对带娃+行李极度友好。建议7:30前出发避开通关高峰。可在淘宝/小红书搜「新马跨境包车」。"
+      },
+      {
+        id:"kl-senai", urgency:"important", deadline:"9月29日前",
+        title:"预订吉隆坡→士乃交通（9/30使用）",
+        desc:"选择长途巴士（约4h，提前在线购票，推荐 BusOnlineTicket 平台）或包车（更灵活，提前联系）。若选内陆航班（KL→士乃机场 JHB，约1h），需提前订票。带娃建议包车。"
+      },
+      {
+        id:"airport-hotel", urgency:"important", deadline:"出发前",
+        title:"预订河内机场附近酒店（10/4晚）",
+        desc:"10/4晚抵达河内已21:30+，次日16:20航班但建议提前到机场。建议住内排机场附近酒店（如 Noi Bai Airport Hotel），减少通勤。需用越南签证（多次入境）办理入住登记。"
+      },
+      {
+        id:"fz-hotel", urgency:"normal", deadline:"出发前",
+        title:"确认福州兰欧酒店预订（10/5晚 ¥175）",
+        desc:"10/5晚抵达福州，已规划入住兰欧酒店。确认预订无误，截图保存酒店地址（中英文）方便打车。"
+      },
+      {
+        id:"hanoi-hotels", urgency:"important", deadline:"出发前",
+        title:"预订全部住宿（河内/吉隆坡/士乃/新加坡）",
+        desc:"河内（9/25-28，三十六行街附近3晚）、吉隆坡（9/28-30，KLCC附近2晚）、士乃/新山（9/30-10/2，乐高乐园附近2晚）、新加坡（10/2-4，市区2晚）。全部提前预订并截图地址。"
+      },
+    ]
+  },
+  {
+    group: "出行前准备",
+    icon: "🔔",
+    items: [
+      {
+        id:"airport-transport-bj", urgency:"important", deadline:"9月24日前",
+        title:"预约9/25早上去大兴机场的出租车",
+        desc:"9/25航班07:30起飞，需05:00前到家出发。提前用滴滴/首汽预约05:00的送机服务。国际航班提前2.5h到机场值机。"
+      },
+      {
+        id:"grab-hanoi-airport", urgency:"important", deadline:"9月27日晚",
+        title:"预约9/28早上去河内机场的Grab",
+        desc:"9/28航班08:55起飞，需06:30前到河内内排机场。9/27晚用Grab APP预约次日06:00的送机（河内市区到机场约30-45min）。"
+      },
+      {
+        id:"grab-fz-airport", urgency:"important", deadline:"10月5日晚",
+        title:"预约10/6早上去福州长乐机场的出租车",
+        desc:"10/6航班08:00起飞，需06:00退房出发。10/5晚到福州后立即预约次日06:00的送机（酒店到长乐机场约40min）。国内航班提前1.5h到机场。"
+      },
+      {
+        id:"cash", urgency:"important", deadline:"9月24日前",
+        title:"准备外币现金",
+        desc:"准备少量美金（$200-300备用/签证费）、越南盾（可落地ATM取）、马币MYR（约200林吉特）、新币SGD（约100新币）。建议国内银行换好美金，当地货币落地后ATM取现汇率更优。"
+      },
+      {
+        id:"esim", urgency:"normal", deadline:"出发前",
+        title:"准备网卡/eSIM方案",
+        desc:"方案A：提前淘宝买好多国eSIM（越马新通用，落地激活）；方案B：各机场落地买当地SIM卡（越南内排T2大厅、吉隆坡KLIA到达大厅均有柜台）。推荐方案A省心。"
+      },
+      {
+        id:"insurance", urgency:"important", deadline:"9月24日前",
+        title:"购买境外旅行保险",
+        desc:"12天东南亚多国行程，建议买含医疗+航班延误+行李丢失的旅行险。支付宝/微信搜「境外旅行险」，人均约50-100元。带小朋友建议含门诊。"
+      },
+    ]
+  }
+];
+
+// ===== Tab 4 Data: Packing List =====
+const packingData = {
+  bring: [
+    {
+      group: "证件与文件",
+      icon: "🛂",
+      items: [
+        {id:"p-passport", title:"护照（有效期2027年4月后）", desc:"全家人的护照，随身携带不托运"},
+        {id:"p-visa", title:"越南电子签证纸质版（×2份）", desc:"两次入境各备一份，随身携带"},
+        {id:"p-tickets", title:"6段机票行程单英文版（各×2份）", desc:"北京✈️厦门、厦门✈️河内、河内✈️吉隆坡、吉隆坡✈️河内、河内✈️福州、福州✈️北京"},
+        {id:"p-hotel", title:"酒店预订单截图/打印", desc:"河内3晚+吉隆坡2晚+士乃2晚+新加坡2晚+河内机场1晚+福州1晚"},
+        {id:"p-mdac", title:"马来西亚MDAC确认单截图", desc:"9/26-27填写后保存"},
+        {id:"p-sgcard", title:"新加坡SG Arrival Card二维码截图", desc:"9/30-10/1申报后保存"},
+        {id:"p-insurance", title:"旅行保险单截图", desc:"含紧急救援电话"},
+        {id:"p-photo", title:"白底证件照×4", desc:"备用，签证/补办证件用"},
+      ]
+    },
+    {
+      group: "电子设备",
+      icon: "📱",
+      items: [
+        {id:"p-phone", title:"手机 + 充电器", desc:"全家人的手机及充电线"},
+        {id:"p-powerbank", title:"充电宝（≤10000mAh）", desc:"随身携带不托运，长途飞行必备"},
+        {id:"p-plug", title:"万能转换插头", desc:"越南/马来西亚/新加坡插头制式不同，带万能转换头"},
+        {id:"p-esim", title:"多国eSIM或当地SIM卡", desc:"提前淘宝买好或落地机场购买"},
+        {id:"p-headphone", title:"耳机", desc:"飞机上看动画片用"},
+        {id:"p-ipad", title:"iPad/平板（给小孩看动画片）", desc:"提前下载好离线动画片，长途飞行安抚神器"},
+      ]
+    },
+    {
+      group: "衣物",
+      icon: "👕",
+      items: [
+        {id:"p-jacket", title:"儿童薄外套×2", desc:"东南亚商场/机场/海洋馆冷气极强，必备防感冒"},
+        {id:"p-adult-jacket", title:"成人薄外套×1", desc:"飞机上和室内防冷气"},
+        {id:"p-tshirt", title:"速干T恤/短袖×4-5件/人", desc:"东南亚炎热，速干材质最舒适"},
+        {id:"p-shorts", title:"短裤/裙子×3-4条/人", desc:"轻薄透气"},
+        {id:"p-swim", title:"泳衣（大人+小孩）", desc:"乐高乐园水上乐园、新加坡圣淘沙海滩"},
+        {id:"p-walkshoes", title:"舒适步行鞋", desc:"每天走路多，务必舒适"},
+        {id:"p-sandals", title:"凉鞋/拖鞋", desc:"东南亚常下雨，拖鞋方便"},
+        {id:"p-raincoat", title:"折叠雨衣/雨伞", desc:"东南亚多阵雨"},
+        {id:"p-underwear", title:"内衣袜子×适量", desc:"建议多备，东南亚出汗多"},
+      ]
+    },
+    {
+      group: "洗漱与日用品",
+      icon: "🧴",
+      items: [
+        {id:"p-sunscreen", title:"防晒霜 SPF50+", desc:"东南亚紫外线极强，大人小孩都要涂"},
+        {id:"p-toothbrush", title:"牙刷牙膏", desc:"部分酒店不提供，自带更卫生"},
+        {id:"p-towel", title:"速干毛巾", desc:"部分东南亚酒店不提供毛巾"},
+        {id:"p-wetwipe", title:"湿巾/消毒湿巾", desc:"带小孩必备，随时擦手擦脸"},
+        {id:"p-tissue", title:"纸巾", desc:"随身携带，东南亚公厕常无纸"},
+        {id:"p-bag", title:"折叠购物袋/垃圾袋", desc:"装湿衣服、垃圾等"},
+      ]
+    },
+    {
+      group: "儿童用品",
+      icon: "🧸",
+      items: [
+        {id:"p-stroller", title:"折叠轻便推车", desc:"12天行程走路多，推车是救命神器"},
+        {id:"p-snacks", title:"儿童零食", desc:"饼干、果泥、小面包等，飞行和等待时安抚"},
+        {id:"p-cup", title:"儿童水杯", desc:"保温/保冷水杯"},
+        {id:"p-toy", title:"小玩具/绘本", desc:"飞行和酒店消遣，不要带太多"},
+        {id:"p-diaper", title:"纸尿裤/拉拉裤", desc:"如还需用，带够量（当地也可买）"},
+      ]
+    },
+    {
+      group: "药品",
+      icon: "💊",
+      items: [
+        {id:"p-fever", title:"儿童退烧药（美林/泰诺林）", desc:"必备，体温计也带上"},
+        {id:"p-diorrhea", title:"肠胃药（蒙脱石散/益生菌）", desc:"东南亚饮食变化大，儿童易腹泻"},
+        {id:"p-bandaid", title:"创可贴/碘伏棉签", desc:"擦伤摔伤备用"},
+        {id:"p-mosquito", title:"驱蚊液（含DEET）+ 止痒膏", desc:"东南亚登革热风险，务必防蚊"},
+        {id:"p-adult-med", title:"成人常用药", desc:"感冒药、止痛药、肠胃药等个人用药"},
+        {id:"p-motion", title:"晕车药/晕机药", desc:"儿童和成人各备"},
+      ]
+    },
+  ],
+  buy: [
+    {
+      group: "越南·河内（9/25-28）",
+      icon: "🇻🇳",
+      items: [
+        {id:"b-vn-sim", title:"越南SIM卡（落地机场买）", desc:"内排机场T2到达大厅有Viettel/VinaPhone柜台，约$5-10含流量。或用提前买好的eSIM"},
+        {id:"b-vn-cash", title:"越南盾现金（ATM取现）", desc:"机场ATM取现，约取100-200万盾（≈¥30-60），够打车和小吃"},
+        {id:"b-vn-water", title:"矿泉水", desc:"越南自来水不能直饮，便利店买水。7-Eleven/Circle K随处可见"},
+        {id:"b-vn-puppet", title:"升龙水上木偶戏门票", desc:"9/25或9/26让酒店前台代订，约$5-8/人"},
+        {id:"b-vn-trang-an", title:"陆龙湾一日游（如选方案A）", desc:"酒店或Klook预订，含车接车送+船票+午餐，约$30-40/人"},
+      ]
+    },
+    {
+      group: "马来西亚·吉隆坡（9/28-30）",
+      icon: "🇲🇾",
+      items: [
+        {id:"b-my-sim", title:"马来西亚SIM卡（落地机场买）", desc:"KLIA到达大厅有Maxis/Celcom柜台，约RM15-30含流量。或用eSIM"},
+        {id:"b-my-cash", title:"马币现金（ATM取现）", desc:"KLIA机场ATM取RM200-300，够打车和小吃"},
+        {id:"b-my-klia", title:"KLIA Express车票", desc:"机场到KL Sentral，RM55/人，现场或APP买。带娃+行李多建议直接Grab"},
+        {id:"b-my-bus", title:"吉隆坡→士乃巴士票（如选巴士）", desc:"BusOnlineTicket平台提前购票，约RM30-50/人"},
+        {id:"b-my-legoland", title:"乐高乐园门票", desc:"Klook/官网提前买，比现场便宜。1日票约RM150/人，儿童RM120"},
+      ]
+    },
+    {
+      group: "新加坡（10/2-4）",
+      icon: "🇸🇬",
+      items: [
+        {id:"b-sg-sim", title:"新加坡SIM卡/eSIM", desc:"樟宜机场或7-Eleven买Singtel/StarHub卡，约S$10-15。或用eSIM续用"},
+        {id:"b-sg-cash", title:"新币现金（ATM取现）", desc:"取S$100-200备用，新加坡大部分可刷卡/支付宝"},
+        {id:"b-sg-garden", title:"滨海湾花园门票", desc:"Klook/官网提前买双馆票（花穹+云雾林），约S$32/人"},
+        {id:"b-sg-sea", title:"S.E.A.海洋馆门票", desc:"Klook/官网提前买，约S$40/人，儿童S$30"},
+        {id:"b-sg-jumbo", title:"珍宝海鲜提前预约", desc:"辣椒螃蟹热门店，建议提前在官网预约位子"},
+        {id:"b-sg-ezlink", title:"EZ-Link交通卡（可选）", desc:"便利店买，坐地铁公交方便。也可直接用Grab"},
+      ]
+    },
+    {
+      group: "跨境交通",
+      icon: "🚗",
+      items: [
+        {id:"b-cross-border", title:"新马跨境包车（10/2）", desc:"淘宝/小红书搜「新马跨境包车」，提前1-2天订。约¥200-400/车，直达新加坡酒店"},
+        {id:"b-sg-kl", title:"新加坡→吉隆坡交通（10/4）", desc:"方案A：飞回KLIA（提前订票，约1h）；方案B：巴士（约5-6h含过关）；方案C：包车（约4-5h）"},
+      ]
+    },
+  ]
+};
+
+// ===== Tab 2 Data: Transport =====
+const transportData = [
+  {
+    phase:"vn", phaseLabel:"🇻🇳 第一阶段：北京 → 河内", phaseColor:"vn",
+    cards:[
+      {
+        date:"9月25日 周五·中秋", day:"Day 1", color:"vn",
+        route:[
+          {time:"05:00", place:"北京家中出发"},
+          {icon:"🚗", label:"打车1h", time:"→ 06:00", place:"大兴机场"},
+          {icon:"✈️", label:"2h50m", time:"07:30 → 10:20", place:"厦门高崎"},
+          {icon:"⏱️", label:"中转2h50m", time:"10:20 → 13:10", place:"厦门高崎"},
+          {icon:"✈️", label:"1h30m", time:"13:10 → 14:40", place:"河内内排 T2"},
+          {icon:"🚗", label:"Grab 45min", time:"15:30 → 16:15", place:"三十六行街酒店"},
+        ],
+        notes:[
+          "05:00 从北京家中出发，提前用滴滴/首汽预约送机（国际航班提前2.5h到机场）",
+          "07:30 大兴→厦门，飞行2h50m",
+          "厦门中转近3h，时间宽裕，可在机场吃沙茶面",
+          "14:40 到达河内内排T2，15:30前完成：通关入境→取行李→T2大厅购买越南SIM卡→连机场WiFi打开Grab叫车",
+          "Grab打车至三十六行街酒店约45min，费用约$3-5",
+        ],
+        warn:"⚠️ 提前下载Grab APP并注册绑定支付。落地连WiFi即可叫车。机场SIM卡柜台在T2到达大厅出口右侧。"
+      }
+    ]
+  },
+  {
+    phase:"my", phaseLabel:"🇲🇾 第二阶段：河内 → 吉隆坡", phaseColor:"my",
+    cards:[
+      {
+        date:"9月28日 周一", day:"Day 4", color:"my",
+        route:[
+          {time:"05:45", place:"河内酒店出发"},
+          {icon:"🚗", label:"Grab 45min", time:"06:00 → 06:45", place:"河内内排机场"},
+          {icon:"✈️", label:"4h15m", time:"08:55 → 13:10", place:"吉隆坡 KLIA"},
+          {icon:"🚄", label:"28min / 或Grab 1h", time:"14:30 → 15:30", place:"KL Sentral / 市区酒店"},
+        ],
+        notes:[
+          "9/27晚用Grab APP预约次日06:00送机（河内市区到机场约30-45min），06:45前到机场",
+          "08:55 河内→吉隆坡KLIA，飞行4h15m",
+          "13:10 到达KLIA，14:30前完成：MDAC快捷通道入境→取行李→到达大厅购买马来西亚SIM卡",
+          "交通选择：KLIA Express快线28min到KL Sentral（RM55/人），再Grab到酒店；或直接Grab打车到酒店（约1h，RM70-90）。带娃+行李多建议直接Grab",
+        ],
+        warn:"⚠️ KLIA Express末班车约22:00。带儿童+行李建议直接Grab打车到酒店，省去转车麻烦。"
+      }
+    ]
+  },
+  {
+    phase:"my", phaseLabel:"🇲🇾 第三阶段：吉隆坡 → 士乃/新山", phaseColor:"my",
+    cards:[
+      {
+        date:"9月30日 周三", day:"Day 6", color:"my",
+        route:[
+          {time:"14:00", place:"吉隆坡酒店退房"},
+          {icon:"🚌", label:"巴士约4h", time:"14:30 → 18:30", place:"士乃/新山"},
+          {icon:"🚗", label:"或包车3.5h", time:"→", place:"士乃/新山"},
+        ],
+        notes:[
+          "上午吉隆坡市区补缺游览，中午回酒店退房",
+          "方案A（经济）：长途巴士，TBS车站出发到新山，约4h，RM30-50/人，提前在BusOnlineTicket购票",
+          "方案B（推荐带娃）：包车，门到门3.5-4h，约RM300-400/车，提前联系预订",
+          "方案C（最快）：内陆航班KL→士乃机场JHB，约1h，需提前2h到机场，总耗时差不多",
+          "18:30到达士乃/新山，Grab打车到酒店入住",
+        ],
+        warn:"⚠️ 无论选哪种方式，务必提前1-2天预订！9/30是工作日，下午出发可避开早高峰。"
+      }
+    ]
+  },
+  {
+    phase:"sg", phaseLabel:"🇸🇬 第四阶段：新山 → 新加坡", phaseColor:"sg",
+    cards:[
+      {
+        date:"10月2日 周五·国庆", day:"Day 8", color:"sg",
+        route:[
+          {time:"07:30前", place:"新山酒店出发"},
+          {icon:"🚗", label:"跨境包车 2-3h", time:"08:00 → 10:30", place:"新加坡酒店"},
+        ],
+        notes:[
+          "07:30前从新山酒店出发，跨境包车已在10/1前预订好",
+          "通过兀兰关卡 (Woodlands Checkpoint) 过关，包车无需下车搬行李，通关更顺畅",
+          "10/1已完成SG Arrival Card申报，通关时出示二维码截图",
+          "10:30到达新加坡酒店，寄存行李/入住",
+        ],
+        warn:"🔴 全程最关键交通节点！务必提前1-2天预订跨境包车（淘宝/小红书搜「新马跨境包车」）。陆路关卡高峰期可能排队1-2h，7:30前出发是关键。"
+      }
+    ]
+  },
+  {
+    phase:"ret", phaseLabel:"✈️ 第五阶段：新加坡 → 吉隆坡 → 河内", phaseColor:"ret",
+    cards:[
+      {
+        date:"10月4日 周日·国庆", day:"Day 10", color:"ret",
+        route:[
+          {time:"08:00", place:"新加坡酒店退房"},
+          {icon:"✈️", label:"飞行1h / 包车5h", time:"→ 13:00", place:"吉隆坡 KLIA/T2"},
+          {icon:"✈️", label:"2h20m", time:"18:10 → 20:30", place:"河内内排 T2"},
+          {icon:"🚗", label:"Grab 15min", time:"21:00 → 21:15", place:"机场附近酒店"},
+        ],
+        notes:[
+          "08:00 新加坡酒店退房。上午从新加坡返回吉隆坡：",
+          "  方案A：飞回KLIA（约1h，需提前2h到樟宜机场，总耗时4h）",
+          "  方案B：包车陆路（约4-5h含过关，灵活但时间长）",
+          "13:00前抵达吉隆坡T2航站楼，15:00前办理登机手续",
+          "18:10 KL T2 → 20:30 河内内排T2",
+          "21:00 凭越南电子签证（多次入境！）通关入境，Grab打车到内排机场附近酒店（约15min）",
+        ],
+        warn:"🔴 越南签证必须是多次入境！否则此节点无法入境河内。上午新加坡→KL时间紧凑，建议选早班飞机（10:00前起飞）。"
+      }
+    ]
+  },
+  {
+    phase:"ret", phaseLabel:"✈️ 第六阶段：河内 → 福州 → 北京", phaseColor:"ret",
+    cards:[
+      {
+        date:"10月5日 周一·国庆", day:"Day 11", color:"ret",
+        route:[
+          {time:"12:30", place:"河内机场酒店退房"},
+          {icon:"🚗", label:"Grab 15min", time:"12:45 → 13:00", place:"河内内排机场"},
+          {icon:"✈️", label:"3h25m", time:"16:20 → 19:45", place:"福州长乐"},
+          {icon:"🚗", label:"打车40min", time:"20:15 → 21:00", place:"福州兰欧酒店"},
+        ],
+        notes:[
+          "12:30 机场酒店退房，Grab到内排机场约15min，13:00前到机场",
+          "16:20 河内→福州长乐，飞行3h25m",
+          "19:45 到达福州，20:15前取行李通关",
+          "20:15 打车前往福州兰欧酒店（长乐机场到市区约40min，费用约¥80-100）",
+          "21:00 入住福州兰欧酒店（¥175/晚），可品尝福州夜宵",
+        ],
+        warn:"⚠️ 确认酒店预订信息，截图保存地址方便给司机看。福州长乐机场到市区较远，打车约30-40min。"
+      },
+      {
+        date:"10月6日 周二·国庆", day:"Day 12", color:"ret",
+        route:[
+          {time:"06:00", place:"福州兰欧酒店退房"},
+          {icon:"🚗", label:"打车40min", time:"06:00 → 06:40", place:"福州长乐机场"},
+          {icon:"✈️", label:"2h55m", time:"08:00 → 10:55", place:"北京大兴"},
+        ],
+        notes:[
+          "10/5晚到福州后立即用滴滴预约次日06:00的送机（早班机务必提前预约）",
+          "06:00 酒店退房出发，06:40前到长乐机场（国内航班提前1.5h）",
+          "08:00 福州长乐 → 10:55 北京大兴",
+          "11:00 顺利到家，结束12天旅程！🎉",
+        ],
+        warn:"⚠️ 早班机！前一晚务必预约出租车/网约车，确保06:00准时出发。国内航班提前1.5h到机场。"
+      }
+    ]
+  }
+];
+
+// ===== Tab 3 Data: Daily =====
+const dailyData = [
+  {
+    day:1, date:"9月25日 周五", holiday:"中秋", color:"vn",
+    title:"北京 ✈️ 厦门 ✈️ 河内 · 初访越南",
+    schedule:[
+      {time:"05:00", content:"<span class='tag transport'>🚗</span> 从北京家中出发，滴滴/首汽预约送机（提前一晚预约）"},
+      {time:"06:00", content:"<span class='tag transport'>✈️</span> 到达大兴机场，国际航班提前2.5h值机。办理值机+托运行李+安检"},
+      {time:"07:30-10:20", content:"<span class='tag transport'>✈️</span> 北京大兴 → 厦门高崎（2h50m）"},
+      {time:"10:20-13:10", content:"<span class='tag tip'>⏱️</span> 厦门中转近3h，可在机场吃厦门沙茶面。注意看转机指引屏，确认第二段登机口"},
+      {time:"13:10-14:40", content:"<span class='tag transport'>✈️</span> 厦门高崎 → 河内内排 T2（1h30m）"},
+      {time:"14:40-15:30", content:"<span class='tag transport'>🛂</span> <strong>通关入境</strong>→取行李→T2到达大厅<strong>购买越南SIM卡</strong>（Viettel柜台，约$5-10）→连机场WiFi打开Grab APP"},
+      {time:"15:30-16:15", content:"<span class='tag transport'>🚗</span> <strong>Grab打车</strong>至三十六行街附近酒店（约45min，$3-5）。酒店办理入住"},
+      {time:"17:00-19:30", content:"<span class='tag sight'>🏛️</span> <strong>三十六行街</strong>漫步，感受越南中秋节日氛围（灯笼街非常热闹，适合拍照）"},
+      {time:"19:30-21:00", content:"<span class='tag food'>🍜</span> 晚餐：<strong>Pho 10</strong>（牛肉粉）或 <strong>Bun Cha Dac Kim</strong>（烤肉米粉）；饭后喝<strong>鸡蛋咖啡</strong> (Giang Cafe)"},
+      {time:"晚上", content:"<span class='tag todo'>📝</span> 让酒店前台代订<strong>9/26升龙水上木偶戏门票</strong>（$5-8/人）"},
+    ]
+  },
+  {
+    day:2, date:"9月26日 周六", holiday:"中秋", color:"vn",
+    title:"河内老城区深度游",
+    schedule:[
+      {time:"09:00-11:30", content:"<span class='tag sight'>🏛️</span> Grab打车到<strong>巴亭广场 & 胡志明陵墓区</strong>（外观）→ <strong>独柱寺</strong>（适合带小朋友散步）"},
+      {time:"12:00-13:30", content:"<span class='tag food'>🍽️</span> 午餐：<strong>Quan An Ngon</strong>（综合越式风味，环境适合家庭）"},
+      {time:"14:30-16:30", content:"<span class='tag sight'>🏛️</span> <strong>还剑湖</strong>散步，参观<strong>玉山祠</strong>"},
+      {time:"17:00-18:00", content:"<span class='tag sight'>🎭</span> <strong>升龙水上木偶戏</strong>（适合带小孩，门票已让酒店代订）"},
+      {time:"18:30-20:30", content:"<span class='tag food'>🌙</span> 晚餐后在还剑湖步行街赏月，体验越南中秋市集"},
+      {time:"晚上", content:"<span class='tag todo'>📝</span> <strong>今日待办：在线填写马来西亚入境卡 MDAC</strong>（9/28入境前3天内，官网免费填）"},
+    ]
+  },
+  {
+    day:3, date:"9月27日 周日", holiday:"中秋", color:"vn",
+    title:"陆龙湾 / 市区松弛（二选一）",
+    schedule:[
+      {time:"全天A", content:"<span class='tag sight'>🚣</span> <strong>方案A（家庭轻松）：陆龙湾一日游</strong> — 酒店或Klook预订（$30-40/人，含车接车送+船票+午餐）。乘小木船穿梭喀斯特溶洞，对小孩舒适不累"},
+      {time:"全天B", content:"<span class='tag sight'>☕</span> <strong>方案B（市区松弛）：</strong>Grab打车到文庙-国子监 → 河内火车站街 (Train Street) 喝咖啡看火车穿行"},
+      {time:"18:00", content:"<span class='tag food'>🍽️</span> 晚餐：尝试河内烤鱼 (Cha Ca La Vong) 或 越南春卷"},
+      {time:"20:00", content:"<span class='tag todo'>⏰</span> <strong>收拾行李</strong>，检查机票行程单和护照准备明日飞吉隆坡"},
+      {time:"21:00", content:"<span class='tag transport'>📱</span> <strong>用Grab APP预约次日06:00送机</strong>（河内市区到内排机场约30-45min）"},
+    ]
+  },
+  {
+    day:4, date:"9月28日 周一", color:"my",
+    title:"河内 ✈️ 吉隆坡 · 入境大马",
+    schedule:[
+      {time:"05:45", content:"<span class='tag transport'>🚗</span> 起床退房，06:00预约的Grab到达酒店，出发去机场"},
+      {time:"06:45", content:"<span class='tag transport'>✈️</span> 到达河内内排机场，办理值机+出境手续"},
+      {time:"08:55-13:10", content:"<span class='tag transport'>✈️</span> 河内内排 → 吉隆坡 KLIA（4h15m）"},
+      {time:"13:10-14:30", content:"<span class='tag transport'>🛂</span> <strong>入境通关</strong>（走MDAC快捷通道，出示截图）→ 取行李 → KLIA到达大厅<strong>购买马来西亚SIM卡</strong>（Maxis/Celcom柜台，RM15-30）"},
+      {time:"14:30-15:30", content:"<span class='tag transport'>🚄</span> <strong>交通选择：</strong>KLIA Express快线28min到KL Sentral（RM55/人）再Grab到酒店；或<strong>直接Grab打车到酒店</strong>（约1h，RM70-90）。带娃建议直接Grab"},
+      {time:"15:30-16:30", content:"<span class='tag transport'>🏨</span> 到达吉隆坡KLCC附近酒店，办理入住"},
+      {time:"16:30-18:30", content:"<span class='tag sight'>🏙️</span> <strong>双峰塔 (KLCC)</strong>拍照，KLCC Park儿童水上乐园玩耍（免费）"},
+      {time:"19:00-21:00", content:"<span class='tag food'>🍢</span> Grab打车到<strong>阿罗街 (Jalan Alor)</strong>夜市美食（黄亚华烤鸡翅、沙爹）"},
+    ]
+  },
+  {
+    day:5, date:"9月29日 周二", color:"my",
+    title:"吉隆坡文化与地标",
+    schedule:[
+      {time:"09:00-11:30", content:"<span class='tag sight'>🕌</span> Grab到<strong>国家清真寺</strong>（⚠️ 着装要求：长袖长裤，女性需穿长袍，入口免费借）→ <strong>独立广场</strong>建筑群打卡"},
+      {time:"12:00-14:00", content:"<span class='tag food'>🍜</span> 午餐：Grab到<strong>茨厂街 (Petaling Street)</strong>，金莲记炒葵花面、何九海南茶店"},
+      {time:"15:00-17:30", content:"<span class='tag sight'>🛕</span> Grab到<strong>黑风洞 (Batu Caves)</strong>彩虹阶梯（约30min车程）。⚠️ 带小孩不要拿食物招惹猴子！穿舒适鞋子爬272级台阶"},
+      {time:"18:30", content:"<span class='tag food'>🍛</span> 晚餐：Madam Kwan's（关姐厨房，品尝<strong>椰浆饭 Nasi Lemak</strong>）"},
+      {time:"晚上", content:"<span class='tag todo'>📝</span> <strong>今日待办：预订次日KL→士乃交通</strong>。方案A：BusOnlineTicket买巴士票；方案B：联系包车；方案C：订内陆航班"},
+    ]
+  },
+  {
+    day:6, date:"9月30日 周三", color:"my",
+    title:"吉隆坡 → 士乃/新山",
+    schedule:[
+      {time:"全天", content:"<span class='tag todo'>📝</span> <strong>今日待办：在线申报新加坡入境卡 SG Arrival Card</strong>（10/2入境前3天内，用MyICA APP）"},
+      {time:"09:00-12:00", content:"<span class='tag sight'>🏙️</span> 吉隆坡市区补缺：黑风洞/粉红清真寺 (Putrajaya) 顺路游览。或酒店附近逛逛商场"},
+      {time:"12:00-13:00", content:"<span class='tag food'>🍽️</span> 午餐后回酒店退房"},
+      {time:"14:00-18:30", content:"<span class='tag transport'>🚌</span> <strong>出发前往士乃/新山</strong>：巴士约4h（TBS车站出发）/ 包车3.5h门到门 / 飞行1h（需提前2h到机场）"},
+      {time:"18:30-19:30", content:"<span class='tag transport'>🚗</span> 到达士乃/新山，Grab打车到酒店入住（乐高乐园附近酒店）"},
+      {time:"19:30", content:"<span class='tag food'>🍲</span> 晚餐：<strong>肉骨茶</strong>（如：顺发肉骨茶）"},
+      {time:"晚上", content:"<span class='tag todo'>🎫</span> <strong>提前买好乐高乐园门票</strong>（Klook/官网，比现场便宜）"},
+    ]
+  },
+  {
+    day:7, date:"10月1日 周四", holiday:"国庆", color:"my",
+    title:"士乃/新山 · 乐高乐园",
+    schedule:[
+      {time:"09:00-18:00", content:"<span class='tag sight'>🎢</span> Grab到<strong>马来西亚乐高乐园 (LEGOLAND Malaysia)</strong>（门票已提前在Klook买好）。含主题乐园+水上乐园，设施对4岁儿童非常友好。带泳衣、防晒霜、毛巾"},
+      {time:"12:00", content:"<span class='tag food'>🍔</span> 园内午餐（乐高主题餐厅）"},
+      {time:"18:00", content:"<span class='tag transport'>🚗</span> Grab返回酒店"},
+      {time:"19:00", content:"<span class='tag food'>🍽️</span> 酒店附近晚餐"},
+      {time:"晚上", content:"<span class='tag todo'>📝</span> <strong>确认新加坡入境卡已申报完成</strong>，保存二维码截图。确认明日跨境包车预订信息（车牌/司机电话/出发时间）"},
+      {time:"晚上", content:"<span class='tag todo'>🎒</span> 整理次日跨国进入新加坡的随身物品（护照、签证、SG Arrival Card二维码、零食）"},
+    ]
+  },
+  {
+    day:8, date:"10月2日 周五", holiday:"国庆", color:"sg",
+    title:"新山 → 新加坡 · 跨境入新",
+    schedule:[
+      {time:"07:00", content:"<span class='tag transport'>🚗</span> 酒店退房，跨境包车到达酒店接人（确认车牌/司机电话）"},
+      {time:"07:30-10:30", content:"<span class='tag transport'>🚗</span> <strong>跨境包车</strong>从新山通过<strong>兀兰关卡</strong>进入新加坡，直达酒店（无需下车搬行李）。通关时出示SG Arrival Card二维码"},
+      {time:"11:00-13:00", content:"<span class='tag transport'>🏨</span> 入住新加坡酒店（寄存行李或提前入住）。午餐：<strong>松发肉骨茶</strong>或<strong>亚坤咖椰吐司</strong>"},
+      {time:"14:00-17:00", content:"<span class='tag sight'>🌿</span> Grab到<strong>滨海湾花园</strong>（门票已提前在Klook买好）：花穹 + 云雾林（室内冷气充足，适合避暑，带薄外套）"},
+      {time:"18:00-20:30", content:"<span class='tag sight'>🌳</span> <strong>超级树</strong>观赏19:45灯光秀（免费），沿滨海湾金沙散步赏夜景"},
+      {time:"20:30", content:"<span class='tag food'>🍽️</span> 晚餐：金沙商场内餐厅（如鼎泰丰或松发肉骨茶分店）"},
+    ]
+  },
+  {
+    day:9, date:"10月3日 周六", holiday:"国庆", color:"sg",
+    title:"新加坡 · 圣淘沙/市区",
+    schedule:[
+      {time:"09:30-16:00", content:"<span class='tag sight'>🐠</span> Grab到<strong>圣淘沙岛 (Sentosa)</strong>：推荐 <strong>S.E.A. 海洋馆</strong>（门票已提前在Klook买好，适合4岁，冷气充足不费脚）或 Siloso 海滩散步"},
+      {time:"12:00", content:"<span class='tag food'>🍔</span> 圣淘沙内午餐"},
+      {time:"16:30-19:00", content:"<span class='tag sight'>📸</span> Grab返回市区，<strong>鱼尾狮公园</strong>打卡，乘<strong>新加坡河游船</strong>（约$25/人）"},
+      {time:"19:30", content:"<span class='tag food'>🦀</span> 晚餐：<strong>珍宝海鲜 (Jumbo Seafood)</strong>吃辣椒螃蟹（已提前官网预约位子）"},
+      {time:"晚上", content:"<span class='tag todo'>⏰</span> 收拾行李，检查明日飞吉隆坡的机票和越南签证（多次入境）"},
+    ]
+  },
+  {
+    day:10, date:"10月4日 周日", holiday:"国庆", color:"ret",
+    title:"新加坡 → 吉隆坡 ✈️ 河内",
+    schedule:[
+      {time:"08:00", content:"<span class='tag transport'>🏨</span> 新加坡酒店退房。带好所有行李"},
+      {time:"08:30-13:00", content:"<span class='tag transport'>✈️</span> 从新加坡返回吉隆坡：方案A飞回KLIA（需提前2h到樟宜机场）；方案B包车陆路（约4-5h含过关）"},
+      {time:"13:00-15:00", content:"<span class='tag transport'>🏨</span> 到达吉隆坡<strong>T2航站楼</strong>，办理登机手续（15:00前完成）"},
+      {time:"18:10-20:30", content:"<span class='tag transport'>✈️</span> 吉隆坡 T2 → 河内内排 T2（2h20m）"},
+      {time:"21:00", content:"<span class='tag transport'>🛂</span> 凭<strong>越南电子签证（多次入境）</strong>通关入境。Grab打车到内排机场附近酒店（约15min）"},
+      {time:"21:30", content:"<span class='tag transport'>🏨</span> 入住机场附近酒店，早点休息（次日16:20航班，但需提前到机场）"},
+    ]
+  },
+  {
+    day:11, date:"10月5日 周一", holiday:"国庆", color:"ret",
+    title:"河内 ✈️ 福州",
+    schedule:[
+      {time:"12:30", content:"<span class='tag transport'>🚗</span> 机场酒店退房，Grab打车到内排机场（约15min）"},
+      {time:"13:00", content:"<span class='tag transport'>✈️</span> 到达河内内排机场，办理值机+出境手续"},
+      {time:"16:20-19:45", content:"<span class='tag transport'>✈️</span> 河内内排 → 福州长乐（3h25m）"},
+      {time:"20:15", content:"<span class='tag transport'>🚗</span> 取行李通关，打车前往<strong>福州兰欧酒店</strong>（长乐机场到市区约40min，¥80-100）"},
+      {time:"21:00", content:"<span class='tag transport'>🏨</span> 入住福州兰欧酒店（¥175/晚）"},
+      {time:"21:30", content:"<span class='tag food'>🌙</span> 稍作休息，品尝福州夜宵：达道牛滑、捞化等"},
+      {time:"晚上", content:"<span class='tag todo'>📱</span> <strong>立即用滴滴预约次日06:00送机</strong>（早班机务必提前预约）"},
+    ]
+  },
+  {
+    day:12, date:"10月6日 周二", holiday:"国庆", color:"ret",
+    title:"福州 ✈️ 北京 · 回家！",
+    schedule:[
+      {time:"06:00", content:"<span class='tag transport'>🚗</span> 酒店退房，预约的出租车到达酒店，出发去长乐机场"},
+      {time:"06:40", content:"<span class='tag transport'>✈️</span> 到达福州长乐机场，办理值机+安检（国内航班提前1.5h）"},
+      {time:"08:00-10:55", content:"<span class='tag transport'>✈️</span> 福州长乐 → 北京大兴（2h55m）"},
+      {time:"11:00", content:"<span class='tag tip'>🎉</span> 顺利到家，结束12天愉快旅程！"},
+    ]
+  },
+];
+
+// Icon mapping: emoji -> Tabler icon class
+const iconMap = {
+  "🛂":"ti-passport","📝":"ti-notes","📱":"ti-device-mobile","🔔":"ti-bell",
+  "👕":"ti-shirt","🧴":"ti-bottle","🧸":"ti-teddy-bear","💊":"ti-pill",
+  "🚗":"ti-car"
+};
+function iconFor(emoji){
+  if(iconMap[emoji]) return `<i class="ti ${iconMap[emoji]}"></i>`;
+  return emoji; // keep flags as-is
+}
+// Transport mode emoji -> Tabler icon
+const transportIconMap = {"✈️":"ti-plane","🚗":"ti-car","🚌":"ti-bus","🚄":"ti-train","⏱️":"ti-clock"};
+function transportIcon(emoji){
+  if(transportIconMap[emoji]) return `<i class="ti ${transportIconMap[emoji]}"></i>`;
+  return emoji;
+}
+
+// ===== Render Checklist =====
+function renderChecklist(){
+  const c = document.getElementById('checklistContainer');
+  let html = '';
+  checklistData.forEach(g=>{
+    html += `<div class="checklist-group"><div class="checklist-group-title">${iconFor(g.icon)} ${g.group}</div>`;
+    g.items.forEach(item=>{
+      const urgencyText = {critical:'紧急',important:'重要',normal:'常规'}[item.urgency];
+      const urgencyIcon = {critical:'ti-alert-circle',important:'ti-clock',normal:'ti-info-circle'}[item.urgency];
+      html += `<div class="check-item" data-id="${item.id}">
+        <div class="check-box" data-id="${item.id}"><i class="ti ti-check"></i></div>
+        <div class="check-item-body">
+          <div class="check-item-title">${item.title}
+            <span class="urgency ${item.urgency}"><i class="ti ${urgencyIcon}"></i>${urgencyText}</span>
+            <span class="deadline-tag"><i class="ti ti-clock"></i> ${item.deadline}</span>
+          </div>
+          <div class="check-item-desc">${item.desc}</div>
+        </div>
+      </div>`;
+    });
+    html += '</div>';
+  });
+  c.innerHTML = html;
+  attachCheckboxHandlers('trip-checklist','#checklistContainer .check-box',updateProgress);
+  updateProgress();
+}
+
+function updateProgress(){
+  const total = document.querySelectorAll('#checklistContainer .check-box').length;
+  const done = document.querySelectorAll('#checklistContainer .check-box.checked').length;
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('progressPercent').textContent = pct+'%';
+  document.getElementById('progressText').textContent = `${done} / ${total} 项已完成`;
+}
+
+// ===== Render Transport =====
+function renderTransport(){
+  const c = document.getElementById('transportContainer');
+  let html = '';
+  transportData.forEach(phase=>{
+    html += `<div class="phase-label ${phase.phaseColor}">${phase.phaseLabel}</div>`;
+    html += '<div class="transport-grid">';
+    phase.cards.forEach(card=>{
+      let routeHtml = '';
+      card.route.forEach((r,i)=>{
+        if(r.icon){
+          routeHtml += `<div class="tc-arrow">${transportIcon(r.icon)}<div class="line"></div><div class="label">${r.label}</div></div>`;
+          routeHtml += `<div class="tc-node"><div class="time">${r.time}</div><div class="place">${r.place}</div></div>`;
+        } else {
+          if(i>0){ routeHtml += `<div class="tc-arrow"><i class="ti ti-arrow-right"></i><div class="line"></div></div>`; }
+          routeHtml += `<div class="tc-node"><div class="time">${r.time}</div><div class="place">${r.place}</div></div>`;
+        }
+      });
+      let notesHtml = card.notes ? '<div class="tc-notes"><ul>'+card.notes.map(n=>`<li>${n}</li>`).join('')+'</ul></div>' : '';
+      let warnHtml = card.warn ? `<div class="tc-warn"><i class="ti ti-alert-triangle"></i><span>${card.warn}</span></div>` : '';
+      html += `<div class="transport-card ${card.color}">
+        <div class="tc-header"><span class="tc-date">${card.date}</span><span class="tc-day">${card.day}</span></div>
+        <div class="tc-route">${routeHtml}</div>${notesHtml}${warnHtml}
+      </div>`;
+    });
+    html += '</div>';
+  });
+  c.innerHTML = html;
+}
+
+// ===== Render Daily =====
+function renderDaily(){
+  const c = document.getElementById('dailyContainer');
+  let html = '';
+  dailyData.forEach(d=>{
+    let schHtml = d.schedule.map(s=>`<div class="schedule-item"><div class="sch-time">${s.time}</div><div class="sch-content">${s.content}</div></div>`).join('');
+    const holidayTag = d.holiday ? `<span style="font-size:11px;background:#fef3c7;color:#d97706;padding:2px 8px;border-radius:8px;font-weight:600">${d.holiday}</span>` : '';
+    html += `<div class="day-card ${d.color}" data-day="${d.day}">
+      <div class="day-header" onclick="toggleDay(${d.day})">
+        <div class="day-header-left"><span class="day-num">Day ${d.day}</span>
+          <div><div class="day-title">${d.title}</div><div class="day-date">${d.date} ${holidayTag}</div></div>
+        </div><i class="ti ti-chevron-right day-toggle"></i>
+      </div><div class="day-body">${schHtml}</div>
+    </div>`;
+  });
+  c.innerHTML = html;
+  document.querySelector('.day-card')?.classList.add('open');
+}
+
+function toggleDay(day){
+  document.querySelector(`.day-card[data-day="${day}"]`)?.classList.toggle('open');
+}
+
+// ===== Render Packing =====
+let currentPackSub = 'bring';
+function renderPacking(){
+  const c = document.getElementById('packingContainer');
+  const data = packingData[currentPackSub];
+  let html = '';
+  data.forEach(g=>{
+    html += `<div class="checklist-group"><div class="checklist-group-title">${iconFor(g.icon)} ${g.group}</div>`;
+    g.items.forEach(item=>{
+      html += `<div class="check-item" data-id="${item.id}">
+        <div class="check-box pack-box" data-id="${item.id}"><i class="ti ti-check"></i></div>
+        <div class="check-item-body">
+          <div class="check-item-title">${item.title}</div>
+          <div class="check-item-desc">${item.desc}</div>
+        </div>
+      </div>`;
+    });
+    html += '</div>';
+  });
+  c.innerHTML = html;
+  attachCheckboxHandlers('trip-packing','.pack-box',updatePackProgress);
+  updatePackProgress();
+}
+
+function updatePackProgress(){
+  const total = document.querySelectorAll('.pack-box').length;
+  const done = document.querySelectorAll('.pack-box.checked').length;
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('packProgressFill').style.width = pct+'%';
+  document.getElementById('packProgressPercent').textContent = pct+'%';
+  document.getElementById('packProgressText').textContent = `${done} / ${total} 项已完成`;
+}
+
+// ===== Shared checkbox handler =====
+function attachCheckboxHandlers(storageKey,selector,progressFn){
+  const saved = JSON.parse(localStorage.getItem(storageKey)||'{}');
+  document.querySelectorAll(selector).forEach(box=>{
+    const id = box.dataset.id;
+    if(saved[id]){
+      box.classList.add('checked');
+      box.closest('.check-item').classList.add('done');
+    }
+    box.addEventListener('click',()=>{
+      box.classList.toggle('checked');
+      box.closest('.check-item').classList.toggle('done');
+      saved[id] = box.classList.contains('checked');
+      localStorage.setItem(storageKey,JSON.stringify(saved));
+      progressFn();
+    });
+  });
+}
+
+// ===== Tab Switching =====
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+
+// ===== Packing subtabs =====
+document.querySelectorAll('.pack-subtab').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.pack-subtab').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentPackSub = btn.dataset.packsub;
+    renderPacking();
+  });
+});
+
+// ===== Init =====
+renderChecklist();
+renderTransport();
+renderDaily();
+renderPacking();
+</script>
+</body>
+</html>

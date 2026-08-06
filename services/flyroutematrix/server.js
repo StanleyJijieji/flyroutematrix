@@ -167,6 +167,16 @@ function serveStatic(req, res, pathname) {
   if (!filePath.startsWith(STATIC_DIR)) { res.writeHead(403); res.end('403'); return; }
 
   fs.stat(filePath, (err, stats) => {
+    if (!err && stats.isDirectory()) {
+      // 目录请求 → 尝试目录下的 index.html
+      const dirIdx = path.join(filePath, 'index.html');
+      if (fs.existsSync(dirIdx)) {
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        if (req.method === 'HEAD') { res.end(); return; }
+        fs.createReadStream(dirIdx).pipe(res);
+        return;
+      }
+    }
     if (err || !stats.isFile()) {
       if (!pathname.startsWith('/api')) {
         const idx = path.join(STATIC_DIR, 'index.html');
