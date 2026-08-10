@@ -1,0 +1,14 @@
+{
+  "name": "flyroutematrix",
+  "version": "0.1.0",
+  "private": true,
+  "description": "航线矩阵 — 给定起点终点时间范围，算出最划算最友好的航线方案",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "build:frontend": "cd frontend && npm run build"
+  },
+  "engines": { "node": ">=22.5.0" },
+  "dependencies": { "nodemailer": "^6.9.14" }
+}

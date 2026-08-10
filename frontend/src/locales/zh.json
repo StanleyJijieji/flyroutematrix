@@ -1,0 +1,87 @@
+{
+  "app": { "title": "优飞极解" },
+  "auth": {
+    "login": "登录",
+    "register": "注册",
+    "email": "邮箱",
+    "password": "密码",
+    "code": "验证码",
+    "sendCode": "发送验证码",
+    "loginBtn": "登录",
+    "registerBtn": "注册",
+    "logout": "退出",
+    "haveAccount": "已有账号？去登录",
+    "noAccount": "没有账号？去注册",
+    "forgotPassword": "忘记密码"
+  },
+  "profile": {
+    "nickname": "昵称",
+    "avatar": "头像",
+    "language": "语言",
+    "region": "地区",
+    "changePassword": "修改密码",
+    "currentPassword": "当前密码",
+    "newPassword": "新密码",
+    "save": "保存",
+    "settings": "设置"
+  },
+  "plan": {
+    "title": "路线优化",
+    "create": "新建旅行计划",
+    "name": "规划名称",
+    "origin": "出发城市",
+    "return": "归来城市",
+    "departDate": "出发日期",
+    "returnDate": "归来日期",
+    "travelDate": "出行日期",
+    "stopovers": "目标城市",
+    "priority": "优先级",
+    "addStopover": "增加目标城市",
+    "maxCitiesReached": "达到目标城市上限，可拆分规划哦",
+    "search": "检索航班",
+    "analyze": "分析",
+    "status": {
+      "draft": "草稿",
+      "configured": "已配置",
+      "searching": "检索中",
+      "results": "已出结果",
+      "analyzed": "已分析"
+    },
+    "empty": "还没有规划，点击「新建规划」开始",
+    "noFlights": "暂无航班数据，请先检索航班",
+    "enterPrice": "录入票价",
+    "price": "票价",
+    "currency": "货币",
+    "saveFare": "保存票价",
+    "closureHint": "录入去程和回程票价后可点击分析",
+    "results": "分析结果",
+    "cost": "成本",
+    "comfort": "舒适",
+    "desire": "意愿",
+    "totalScore": "综合",
+    "days": "天"
+  },
+  "search": {
+    "steps": {
+      "analyze": "正在分析行程",
+      "airports": "正在检索机场",
+      "flights": "正在检索航班"
+    }
+  },
+  "tabs": {
+    "plans": "路线优化",
+    "cityDb": "城市数据库",
+    "flightDb": "航班数据库"
+  },
+  "common": {
+    "cancel": "取消",
+    "confirm": "确认",
+    "delete": "删除",
+    "edit": "编辑",
+    "editPlan": "编辑旅行计划",
+    "back": "返回",
+    "loading": "加载中…",
+    "save": "保存",
+    "comingSoon": "即将上线"
+  }
+}
